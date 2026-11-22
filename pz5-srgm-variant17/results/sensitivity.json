@@ -1,0 +1,111 @@
+{
+ "true": {
+  "a": 225.0,
+  "b": 0.16
+ },
+ "seeds_sigma_1_5": {
+  "sigma": 1.5,
+  "runs": 200,
+  "win_share_rmse": {
+   "Yamada S-Shaped": 99.5,
+   "SGR-Delayed (Тед-Сгрм)": 0.5
+  },
+  "win_share_mare": {
+   "Yamada S-Shaped": 99.5,
+   "SGR-Delayed (Тед-Сгрм)": 0.5
+  },
+  "yamada_a_mean": 225.21,
+  "yamada_a_sd": 1.4,
+  "yamada_b_mean": 0.1598,
+  "yamada_b_sd": 0.0014,
+  "yamada_rmse_mean": 1.507
+ },
+ "noise_sweep": [
+  {
+   "sigma": 0.5,
+   "runs": 100,
+   "win_share_rmse": {
+    "Yamada S-Shaped": 100.0
+   },
+   "win_share_mare": {
+    "Yamada S-Shaped": 100.0
+   },
+   "yamada_a_mean": 225.04,
+   "yamada_a_sd": 0.52,
+   "yamada_b_mean": 0.16,
+   "yamada_b_sd": 0.0005,
+   "yamada_rmse_mean": 0.614
+  },
+  {
+   "sigma": 1.5,
+   "runs": 100,
+   "win_share_rmse": {
+    "Yamada S-Shaped": 99.0,
+    "SGR-Delayed (Тед-Сгрм)": 1.0
+   },
+   "win_share_mare": {
+    "Yamada S-Shaped": 99.0,
+    "SGR-Delayed (Тед-Сгрм)": 1.0
+   },
+   "yamada_a_mean": 225.27,
+   "yamada_a_sd": 1.46,
+   "yamada_b_mean": 0.1597,
+   "yamada_b_sd": 0.0015,
+   "yamada_rmse_mean": 1.525
+  },
+  {
+   "sigma": 3.0,
+   "runs": 100,
+   "win_share_rmse": {
+    "Yamada S-Shaped": 94.0,
+    "SGR-Delayed (Тед-Сгрм)": 6.0
+   },
+   "win_share_mare": {
+    "Yamada S-Shaped": 94.0,
+    "SGR-Delayed (Тед-Сгрм)": 6.0
+   },
+   "yamada_a_mean": 226.15,
+   "yamada_a_sd": 3.09,
+   "yamada_b_mean": 0.1591,
+   "yamada_b_sd": 0.0031,
+   "yamada_rmse_mean": 2.734
+  },
+  {
+   "sigma": 5.0,
+   "runs": 100,
+   "win_share_rmse": {
+    "Yamada S-Shaped": 85.0,
+    "SGR-Delayed (Тед-Сгрм)": 14.0,
+    "Goel-Okumoto": 1.0
+   },
+   "win_share_mare": {
+    "Yamada S-Shaped": 86.0,
+    "SGR-Delayed (Тед-Сгрм)": 14.0
+   },
+   "yamada_a_mean": 227.99,
+   "yamada_a_sd": 5.58,
+   "yamada_b_mean": 0.1581,
+   "yamada_b_sd": 0.0053,
+   "yamada_rmse_mean": 4.214
+  },
+  {
+   "sigma": 8.0,
+   "runs": 100,
+   "win_share_rmse": {
+    "Yamada S-Shaped": 73.0,
+    "SGR-Delayed (Тед-Сгрм)": 21.0,
+    "Goel-Okumoto": 6.0
+   },
+   "win_share_mare": {
+    "Yamada S-Shaped": 70.0,
+    "SGR-Delayed (Тед-Сгрм)": 23.0,
+    "Goel-Okumoto": 7.0
+   },
+   "yamada_a_mean": 231.19,
+   "yamada_a_sd": 9.53,
+   "yamada_b_mean": 0.1575,
+   "yamada_b_sd": 0.0088,
+   "yamada_rmse_mean": 6.344
+  }
+ ]
+}
