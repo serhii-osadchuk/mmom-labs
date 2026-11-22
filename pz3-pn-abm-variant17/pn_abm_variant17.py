@@ -272,7 +272,7 @@ def run_production_simulation():
 
             plt.pause(0.01)
             if step in snap_steps:
-                fig.savefig(f"{SNAPSHOT_PREFIX}_t{step*dt:04.1f}.png", dpi=130)
+                fig.savefig(f"{SNAPSHOT_PREFIX}_t{step*dt:04.1f}.png", dpi=130, bbox_inches="tight")
     plt.ioff()
     plt.show()
     return supervisor, amrs
