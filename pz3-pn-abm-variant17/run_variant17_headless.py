@@ -25,3 +25,19 @@ print("Максимум роботів у CZ одночасно:", max_in_cz, "(
 print("Усі верстати обробили по одній деталі:", done)
 print("Час очікування дозволу, с:", {f"AMR{a.id}": round(a.wait_time, 1) for a in amrs})
 print("Кінцеві стани:", {f"AMR{a.id}": a.state for a in amrs})
+
+# Показники для звіту -> results/metrics.json
+import json
+finish = {tid: round(t, 1) for t, tid, _ in sup.log if tid.startswith("t_finish")}
+metrics = {
+    "variant": 17,
+    "params": {"n_amr": v.N_AMR, "n_machines": v.N_MACHINES, "cz_capacity": v.CZ_CAPACITY, "v_max": v.V_MAX,
+               "cz_entry_x": v.CZ_ENTRY_X, "cz_exit_x": v.CZ_EXIT_X, "t_proc": v.T_PROC},
+    "transitions": [{"t_s": round(t, 1), "transition": tid} for t, tid, _ in sup.log],
+    "invariant_cz_ok": bool(ok_cz), "max_in_cz": int(max_in_cz), "all_machines_done": bool(done),
+    "wait_time_s": {f"AMR{a.id}": round(a.wait_time, 1) for a in amrs},
+    "final_states": {f"AMR{a.id}": a.state for a in amrs},
+    "finish_times_s": finish, "makespan_s": max(finish.values()),
+}
+with open(os.path.join(here, "results", "metrics.json"), "w", encoding="utf-8") as f:
+    json.dump(metrics, f, indent=2, ensure_ascii=False)
