@@ -1,0 +1,37 @@
+{
+  "reached": [
+    true,
+    true,
+    true
+  ],
+  "t_arrive_s": [
+    26.9,
+    28.9,
+    27.0
+  ],
+  "makespan_s": 28.9,
+  "residual_m": [
+    0.42,
+    0.38,
+    0.32
+  ],
+  "path_len_m": [
+    59.2,
+    63.6,
+    59.4
+  ],
+  "min_pair_m": 15.818,
+  "min_gap_surface_m": 1.387,
+  "min_gap_center_m": 2.387,
+  "wait_steps": 0,
+  "r_safety_m": 1.1,
+  "success": true,
+  "variant": 17,
+  "params": {
+    "d_obs": 6.0,
+    "k_rep_obs": 6.0,
+    "k_right_obs": 6.0,
+    "dt": 0.1,
+    "max_steps": 1500
+  }
+}

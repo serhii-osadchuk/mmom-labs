@@ -1,0 +1,29 @@
+{
+  "reached": [
+    false,
+    false,
+    false
+  ],
+  "t_arrive_s": [
+    null,
+    null,
+    null
+  ],
+  "makespan_s": null,
+  "residual_m": [
+    30.25,
+    28.66,
+    27.94
+  ],
+  "path_len_m": [
+    41.7,
+    33.4,
+    33.4
+  ],
+  "min_pair_m": 2.859,
+  "min_gap_surface_m": -1.185,
+  "min_gap_center_m": -0.185,
+  "wait_steps": 296,
+  "r_safety_m": 1.1,
+  "success": false
+}
