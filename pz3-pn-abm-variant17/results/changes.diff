@@ -1,6 +1,6 @@
 --- original/pn_abm_original.py	2026-11-20 20:22:51
-+++ pn_abm_variant17.py	2026-11-22 21:53:55
-@@ -1,86 +1,124 @@
++++ pn_abm_variant17.py	2026-12-09 21:15:56
+@@ -1,85 +1,123 @@
 -# Автор прототипу: Пасічник Роман Мирославович, навчальні матеріали курсу ЗУНУ (використано в навчальних цілях).
 -# ОРИГІНАЛЬНИЙ КОД ПРОТОТИПУ (Prakt_6_1_2General+.pdf, "Практичне заняття 3").
 -# Перенесено з PDF БЕЗ змін логіки. Єдині правки: (1) розірвані переносом рядки
@@ -167,16 +167,15 @@
      def update_motion(self, cz_entry_x, cz_exit_x, supervisor, dt=0.1):
 -        if self.state == 'AT_MACHINE':
 +        if self.state == 'DONE':
-             return
++            return
 +        if self.state == 'AT_MACHINE':          # верстат обробляє деталь T_proc секунд
 +            self.proc_timer -= dt
 +            if self.proc_timer <= 0:
 +                supervisor.trigger(f't_finish_M{self.id}')
 +                self.state = 'DONE'
-+            return
+             return
          # Визначення поточного цільового вектору руху
          if self.state in ['APPROACHING_CZ', 'WAITING_PERMIT']:
-             # Прямуємо до входу у вузький прохід
 @@ -100,34 +138,20 @@
              # Перевірка виходу з CZ
              if abs(self.pos[0] - cz_exit_x) < 0.4:
@@ -216,11 +215,14 @@
          else:
              dir_vec = target_pt - self.pos
              norm = np.linalg.norm(dir_vec)
-@@ -142,36 +166,50 @@
+@@ -142,41 +166,58 @@
  # =====================================================================
  # 3. СИМУЛЯЦІЙНЕ СЕРЕДОВИЩЕ ТА ВІЗУАЛІЗАЦІЯ
  # =====================================================================
 +COLORS = ['blue', 'magenta', 'orange', 'teal', 'brown']
++# Підписи станів робота на карті (повні назви станів не вміщуються; у прототипі - перші 4 літери, напр. «IN_C»)
++STATE_LABEL = {'APPROACHING_CZ': 'їде до CZ', 'WAITING_PERMIT': 'чекає дозволу', 'IN_CZ': 'у CZ',
++               'GOING_TO_MACHINE': 'до верстата', 'AT_MACHINE': 'обробка', 'DONE': 'готово'}
 +
 +
 +def check_invariants(supervisor):
@@ -283,7 +285,13 @@
              ax_map.clear()
              ax_pn.clear()
  
-@@ -184,57 +222,61 @@
+             # --- ГРАФІК 1: КАРТА ВИРОБНИЧОЇ ДІЛЬНИЦІ ---
+-            ax_map.set_xlim(-2, 26)
++            ax_map.set_xlim(-2, 28)   # місце праворуч для підписів верстатів
+             ax_map.set_ylim(-1, 9)
+             ax_map.set_aspect('equal')
+             ax_map.grid(True, linestyle='--', alpha=0.5)
+@@ -184,57 +225,66 @@
  
              # Малювання Стін та Вузького Проходу (Критична Зона)
              # Верхня та нижня стіни проходу
@@ -305,7 +313,9 @@
 +            # Верстати M1..Mn
 +            for k, mp in enumerate(m_pos):
 +                ax_map.add_patch(patches.Rectangle((mp[0]-1, mp[1]-1), 2, 2, color='darkgreen', alpha=0.7))
-+                ax_map.text(mp[0], mp[1], f"Верстат M{k+1}", color='white', ha='center', va='center', fontweight='bold')
++                # підпис праворуч від прямокутника: у квадраті 2 x 2 м текст «Верстат Mk» не вміщувався й обрізався
++                ax_map.text(mp[0] + 1.2, mp[1], f"Верстат M{k+1}", color='darkgreen', ha='left', va='center',
++                            fontsize=8, fontweight='bold')
  
 -            ax_map.add_patch(patches.Rectangle((m2_pos[0]-1, m2_pos[1]-1), 2, 2, color='darkgreen', alpha=0.7))
 -            ax_map.text(m2_pos[0], m2_pos[1], "Верстат M2", color='white', ha='center', va='center', fontweight='bold')
@@ -321,8 +331,9 @@
                  ax_map.add_patch(circle)
 -                ax_map.text(amr.pos[0], amr.pos[1], f"AMR_{amr.id}\n[{amr.state[:4]}]",
 -                            color='white', fontsize=7, ha='center', va='center', fontweight='bold')
-+                ax_map.text(amr.pos[0], amr.pos[1] + 0.9, f"AMR_{amr.id} [{amr.state[:4]}]",
-+                            color=amr.color, fontsize=7, ha='center', va='center', fontweight='bold')
++                # підпис ліворуч-угорі від корпусу (не налазить на верстат), зрозуміла назва стану замість 4 літер
++                ax_map.text(amr.pos[0] - 0.7, amr.pos[1] + 0.75, f"AMR_{amr.id}: {STATE_LABEL[amr.state]}",
++                            color=amr.color, fontsize=7, ha='right', va='center', fontweight='bold')
  
              ax_map.legend(loc='upper left', fontsize=8)
  
@@ -352,9 +363,12 @@
  
              for x, y, label, col in tokens_info:
 -                c = plt.Circle((x, y), 0.45, color=col, alpha=0.8)
-+                c = plt.Circle((x, y), 0.4, color=col, alpha=0.8)
-                 ax_pn.add_patch(c)
+-                ax_pn.add_patch(c)
 -                ax_pn.text(x, y, label, color='white', ha='center', va='center', fontsize=8, fontweight='bold')
++                # заокруглений прямокутник за розміром підпису (у колі радіусом 0.4 назви позицій обрізались)
++                box = patches.FancyBboxPatch((x - 1.1, y - 0.33), 2.2, 0.66, boxstyle="round,pad=0.02,rounding_size=0.2",
++                                             color=col, alpha=0.85)
++                ax_pn.add_patch(box)
 +                ax_pn.text(x, y, label, color='white', ha='center', va='center', fontsize=7, fontweight='bold')
  
              plt.pause(0.01)

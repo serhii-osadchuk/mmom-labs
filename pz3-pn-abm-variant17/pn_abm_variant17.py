@@ -167,6 +167,9 @@ class AMRAgent:
 # 3. СИМУЛЯЦІЙНЕ СЕРЕДОВИЩЕ ТА ВІЗУАЛІЗАЦІЯ
 # =====================================================================
 COLORS = ['blue', 'magenta', 'orange', 'teal', 'brown']
+# Підписи станів робота на карті (повні назви станів не вміщуються; у прототипі - перші 4 літери, напр. «IN_C»)
+STATE_LABEL = {'APPROACHING_CZ': 'їде до CZ', 'WAITING_PERMIT': 'чекає дозволу', 'IN_CZ': 'у CZ',
+               'GOING_TO_MACHINE': 'до верстата', 'AT_MACHINE': 'обробка', 'DONE': 'готово'}
 
 
 def check_invariants(supervisor):
@@ -214,7 +217,7 @@ def run_production_simulation():
             ax_pn.clear()
 
             # --- ГРАФІК 1: КАРТА ВИРОБНИЧОЇ ДІЛЬНИЦІ ---
-            ax_map.set_xlim(-2, 26)
+            ax_map.set_xlim(-2, 28)   # місце праворуч для підписів верстатів
             ax_map.set_ylim(-1, 9)
             ax_map.set_aspect('equal')
             ax_map.grid(True, linestyle='--', alpha=0.5)
@@ -234,7 +237,9 @@ def run_production_simulation():
             # Верстати M1..Mn
             for k, mp in enumerate(m_pos):
                 ax_map.add_patch(patches.Rectangle((mp[0]-1, mp[1]-1), 2, 2, color='darkgreen', alpha=0.7))
-                ax_map.text(mp[0], mp[1], f"Верстат M{k+1}", color='white', ha='center', va='center', fontweight='bold')
+                # підпис праворуч від прямокутника: у квадраті 2 x 2 м текст «Верстат Mk» не вміщувався й обрізався
+                ax_map.text(mp[0] + 1.2, mp[1], f"Верстат M{k+1}", color='darkgreen', ha='left', va='center',
+                            fontsize=8, fontweight='bold')
 
             # Малювання траєкторій та роботів
             for amr in amrs:
@@ -244,8 +249,9 @@ def run_production_simulation():
                 # Малювання корпуса робота
                 circle = plt.Circle(amr.pos, amr.radius, color=amr.color, alpha=0.85)
                 ax_map.add_patch(circle)
-                ax_map.text(amr.pos[0], amr.pos[1] + 0.9, f"AMR_{amr.id} [{amr.state[:4]}]",
-                            color=amr.color, fontsize=7, ha='center', va='center', fontweight='bold')
+                # підпис ліворуч-угорі від корпусу (не налазить на верстат), зрозуміла назва стану замість 4 літер
+                ax_map.text(amr.pos[0] - 0.7, amr.pos[1] + 0.75, f"AMR_{amr.id}: {STATE_LABEL[amr.state]}",
+                            color=amr.color, fontsize=7, ha='right', va='center', fontweight='bold')
 
             ax_map.legend(loc='upper left', fontsize=8)
 
@@ -266,8 +272,10 @@ def run_production_simulation():
                 tokens_info.append((7.6, y, f"p_M{k}_work\n[{v_w}]", 'darkgreen' if v_w else 'gray'))
 
             for x, y, label, col in tokens_info:
-                c = plt.Circle((x, y), 0.4, color=col, alpha=0.8)
-                ax_pn.add_patch(c)
+                # заокруглений прямокутник за розміром підпису (у колі радіусом 0.4 назви позицій обрізались)
+                box = patches.FancyBboxPatch((x - 1.1, y - 0.33), 2.2, 0.66, boxstyle="round,pad=0.02,rounding_size=0.2",
+                                             color=col, alpha=0.85)
+                ax_pn.add_patch(box)
                 ax_pn.text(x, y, label, color='white', ha='center', va='center', fontsize=7, fontweight='bold')
 
             plt.pause(0.01)
