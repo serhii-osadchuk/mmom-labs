@@ -1,19 +1,19 @@
 # Автор: Осадчук Сергій, аспірант 1 р. н., ЗУНУ (спец. G7), 2026
-"""АВТОТЕСТИ (7 штук): перевіряють прототип, коректність симуляції та адаптивного правила.
+"""АВТОТЕСТИ (7 штук): перевіряють прототип, підстановку даних і правдоподібність результатів варіанта 17.
 
 Запуск: python -m unittest -v   (у разі успіху внизу «OK»)
-Перевіряє: прототип без змін відтворює таблицю з PDF; середнє статичної симуляції = аналітичному PERT;
-  адаптивна симуляція з λ = 0 збігається зі статичною (правило - узагальнення, а не інша модель); γ у межах
-  [0.85; 1.35]; λ > 0 збільшує розкид; перерахунок прогнозу реагує на затримку / випередження."""
+Перевіряє: прототип без змін відтворює таблицю з PDF; дані варіанта 17 у коді збігаються з таблицею
+  Prakt_7_4Variants+.pdf; остаточний код дає ТІ САМІ числа, що й «лише підстановка» (логіку не змінено);
+  середні PERT = аналітичному Σ(a + 4m + b)/6; середні COCOMO ≈ a·(ΣKLOC)^b; для всіх 6 методик є CDF і метрики;
+  показники стабільні між зернами генератора (розмах P(T≤140) < 2 в.п. при N = 10 000)."""
 import unittest
 from pathlib import Path
 
 import numpy as np
 
-from headless import install_tk_stubs, run_app
-
-install_tk_stubs()
-import cost_estimation_variant17 as v   # noqa: E402
+from headless import run_app
+import run_params_only
+import sensitivity
 
 HERE = Path(__file__).parent
 
@@ -21,7 +21,7 @@ HERE = Path(__file__).parent
 class Variant17(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.app, _ = run_app(str(HERE / "cost_estimation_variant17.py"))
+        cls.app, cls.ns = run_app(str(HERE / "cost_estimation_variant17.py"))
 
     def test_prototype_reproduces_pdf_table(self):
         app, _ = run_app(str(HERE / "original" / "montecarlo_original.py"))
@@ -29,36 +29,36 @@ class Variant17(unittest.TestCase):
         self.assertEqual(rows["COCOMO_1"][1:], ("+18.9%", "±20.1%", "±30.2%", "67.5%"))
         self.assertEqual(rows["PERT_3"][1:], ("-1.8%", "±11.4%", "±17.0%", "99.6%"))
 
-    def test_static_mean_equals_analytic_pert(self):
-        e_tot, _ = v.pert_expected(v.STAGES_17)
-        self.assertAlmostEqual(self.app.stats["PERT_17"]["mean"], e_tot, delta=0.5)
+    def test_variant_data_matches_table(self):
+        c, p = self.ns["COCOMO_DATA"], self.ns["PERT_DATA"]
+        self.assertEqual((c["COCOMO_1"]["a"], c["COCOMO_1"]["b"], c["COCOMO_1"]["sigma"]), (2.34, 1.06, 0.11))
+        self.assertEqual(c["COCOMO_3"]["stages"], [5.0, 13.0, 9.0, 14.0, 6.0])
+        self.assertEqual(p["PERT_2"][0], (6, 13, 20))
+        self.assertEqual(p["PERT_3"][-1], (7, 14, 23))
+        self.assertEqual(self.ns["T_REAL"], 140.0)
 
-    def test_adaptive_with_zero_lambda_equals_static(self):
-        np.random.seed(7)
-        t0, _ = v.adaptive_pert(v.STAGES_17, 0.0, 5000)
-        np.random.seed(7)
-        total = np.zeros(5000)
-        for a, m, b in v.STAGES_17:   # статична симуляція, як у прототипі
-            total += a + v.stats.beta.rvs(1 + 4 * (m - a) / (b - a), 1 + 4 * (b - m) / (b - a), size=5000) * (b - a)
-        self.assertTrue(np.allclose(t0.sum(axis=0), total))
+    def test_final_equals_params_only(self):
+        po = run_params_only.run()
+        self.assertEqual(po.tree.rows, self.app.tree.rows)
 
-    def test_gamma_within_bounds(self):
-        g = self.app.adaptive["ADAPT_17"]["gamma"]
-        self.assertTrue((g >= v.GAMMA_MIN - 1e-12).all() and (g <= v.GAMMA_MAX + 1e-12).all())
+    def test_pert_mean_equals_analytic(self):
+        for name, st in self.ns["PERT_DATA"].items():
+            e = sum((a + 4 * m + b) / 6 for a, m, b in st)
+            self.assertAlmostEqual(float(np.mean(self.app.samples[name])), e, delta=0.5, msg=name)
 
-    def test_adaptation_widens_spread(self):
-        sd = {k: np.std(d, ddof=1) for k, d in self.app.samples.items()}
-        self.assertGreater(sd["ADAPT_17"], sd["PERT_17"])
+    def test_cocomo_mean_close_to_formula(self):
+        for name, p in self.ns["COCOMO_DATA"].items():
+            f = p["a"] * sum(p["stages"]) ** p["b"]
+            self.assertAlmostEqual(float(np.mean(self.app.samples[name])), f, delta=0.02 * f, msg=name)
 
-    def test_stage_gate_reacts_to_delay(self):
-        base = v.stage_gate_forecast([])["p80"]
-        late = v.stage_gate_forecast([18, 27])["p80"]
-        self.assertGreater(late, base)
+    def test_all_six_methods_present(self):
+        self.assertEqual(sorted(self.app.stats), ["COCOMO_1", "COCOMO_2", "COCOMO_3", "PERT_1", "PERT_2", "PERT_3"])
+        self.assertEqual(len(self.app.tree.rows), 6)
 
-    def test_stage_gate_reacts_to_acceleration(self):
-        base = v.stage_gate_forecast([])["prob_td"]
-        early = v.stage_gate_forecast([12, 20])["prob_td"]
-        self.assertGreater(early, base)
+    def test_results_stable_between_seeds(self):
+        App = self.ns["SimplifiedApp"]
+        p = [sensitivity.run_once(App, dict(self.ns), 10000, s)["COCOMO_2"]["prob140"] for s in (1, 2, 3)]
+        self.assertLess(max(p) - min(p), 2.0)
 
 
 if __name__ == "__main__":

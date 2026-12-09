@@ -1,51 +1,63 @@
 # Автор: Осадчук Сергій, аспірант 1 р. н., ЗУНУ (спец. G7), 2026
-"""РОЗГОРТКА ПАРАМЕТРІВ: як коефіцієнт адаптивності λ і кількість ітерацій N впливають на оцінку.
+"""РОЗГОРТКА: наскільки стійкі показники до кількості ітерацій N і зерна генератора.
 
-Навіщо: показати, що дає адаптивне правило (λ > 0) порівняно зі статичним PERT (λ = 0), і що N = 10 000
-  достатньо для стабільних P80 / P95.
-Що робить: (1) λ = 0 / 0.05 / 0.10 / 0.13 / 0.20 / 0.30 при N = 10 000; (2) N = 1 000 / 10 000 / 50 000 при λ = 0.13
-  (кілька зерен генератора - розкид оцінки P95).
+Навіщо: показати, що N = 10 000 (як у прототипі) достатньо, і оцінити, на скільки «гуляють» P(T≤140) та похибка P99
+  між незалежними запусками (в прототипі зерно фіксоване: 42).
+Що робить: викликає НЕЗМІНЕНИЙ метод run_monte_carlo() коду варіанта для N = 1 000 / 10 000 / 50 000 і зерен 1..5
+  (зерно підміняється на час виклику, малювання вимкнено); для кожної методики - розмах P(T≤140) і похибки P99.
 Результат: results/sensitivity.json
 Запуск: python sensitivity.py"""
 import json
+import types
 from pathlib import Path
 
 import numpy as np
 
-from headless import install_tk_stubs
+from headless import run_app
 
-install_tk_stubs()
-import cost_estimation_variant17 as v   # noqa: E402
-
-OUT = Path(__file__).parent / "results"
+HERE = Path(__file__).parent
+OUT = HERE / "results"
 
 
-def summary(lam, n, seed=42):
-    np.random.seed(seed)
-    t, g = v.adaptive_pert(v.STAGES_17, lam, n)
-    total = t.sum(axis=0)
-    return {"lambda": lam, "n": n, "seed": seed, "mean": round(float(total.mean()), 2),
-            "sd": round(float(total.std(ddof=1)), 2), "p50": round(float(np.percentile(total, 50)), 2),
-            "p80": round(float(np.percentile(total, 80)), 2), "p95": round(float(np.percentile(total, 95)), 2),
-            "prob_td": round(float(np.mean(total <= v.T_REAL) * 100), 2),
-            "gamma_last_mean": round(float(g[-1].mean()), 3)}
+def run_once(App, ns, n, seed):
+    # runpy повертає КОПІЮ глобальних змінних модуля, тож N змінюємо там, звідки його читає сам метод
+    App.run_monte_carlo.__globals__["NUM_SAMPLES"] = n
+    real_seed = np.random.seed
+    np.random.seed = lambda _s: real_seed(seed)        # run_monte_carlo викликає np.random.seed(42)
+    try:
+        app = types.SimpleNamespace(samples={}, stats={}, _render=lambda: None)
+        App.run_monte_carlo(app)
+    finally:
+        np.random.seed = real_seed
+    return app.stats
 
 
 def main():
     OUT.mkdir(exist_ok=True)
-    lam_rows = [summary(lam, v.NUM_SAMPLES) for lam in (0.0, 0.05, 0.10, 0.13, 0.20, 0.30)]
-    n_rows = [summary(v.LAMBDA, n, seed) for n in (1000, 10000, 50000) for seed in (1, 2, 3)]
-    res = {"t_d": v.T_REAL, "lambda_sweep": lam_rows, "n_sweep": n_rows}
-    (OUT / "sensitivity.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
-    print(f"T_d = {v.T_REAL}")
-    print("   λ  | середнє |   σ   |  P80  |  P95  | P(T≤T_d) | γ перед Е5")
-    for r in lam_rows:
-        print(f" {r['lambda']:4.2f} | {r['mean']:7.1f} | {r['sd']:5.2f} | {r['p80']:5.1f} | {r['p95']:5.1f} | "
-              f"{r['prob_td']:7.1f}% | {r['gamma_last_mean']:.3f}")
-    print("Стабільність P95 за N (λ = 0.13, зерна 1..3):")
+    _, ns = run_app(str(HERE / "cost_estimation_variant17.py"))
+    App = ns["SimplifiedApp"]
+    rows = []
     for n in (1000, 10000, 50000):
-        p95 = [r["p95"] for r in n_rows if r["n"] == n]
-        print(f"  N = {n:6d}: P95 = {p95}  (розмах {max(p95) - min(p95):.2f} дн.)")
+        for seed in (1, 2, 3, 4, 5):
+            for name, s in run_once(App, ns, n, seed).items():
+                rows.append({"n": n, "seed": seed, "method": name,
+                             "prob140": round(float(s["prob140"]), 2), "p99_err": round(float(s["p99_err"]), 2)})
+    App.run_monte_carlo.__globals__["NUM_SAMPLES"] = 10000
+    summary = []
+    for n in (1000, 10000, 50000):
+        for name in ("COCOMO_1", "COCOMO_2", "COCOMO_3", "PERT_1", "PERT_2", "PERT_3"):
+            sel = [r for r in rows if r["n"] == n and r["method"] == name]
+            p = [r["prob140"] for r in sel]
+            e = [r["p99_err"] for r in sel]
+            summary.append({"n": n, "method": name, "prob140_min": min(p), "prob140_max": max(p),
+                            "p99_err_min": min(e), "p99_err_max": max(e)})
+    (OUT / "sensitivity.json").write_text(json.dumps({"runs": rows, "summary": summary}, indent=1, ensure_ascii=False),
+                                          encoding="utf-8")
+    print("Розмах між 5 зернами генератора:")
+    print(f"{'N':>6} | {'Методика':9s} | P(T≤140), %     | Похибка P99, %")
+    for s in summary:
+        print(f"{s['n']:6d} | {s['method']:9s} | {s['prob140_min']:5.1f} … {s['prob140_max']:5.1f} | "
+              f"{s['p99_err_min']:+5.1f} … {s['p99_err_max']:+5.1f}")
 
 
 if __name__ == "__main__":
