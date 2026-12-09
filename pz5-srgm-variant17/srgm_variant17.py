@@ -124,10 +124,11 @@ def run_variant(split_ratio=SPLIT_RATIO, r_max=R_MAX, verbose=True):
 
 
 def plot_results(res, path=None):
-    """[ЗМІНА C5] як у прототипі (1 x 3), але криві моделей - на всьому інтервалі (пунктир - навчання,
+    """[ЗМІНА C5] три графіки (у прототипі 1 x 3, тут стовпчиком), криві моделей - на всьому інтервалі (пунктир - навчання,
     суцільна - прогноз на контролі), у легенді RMSE; збереження у файл."""
     colors = {"Goel-Okumoto": "b", "Yamada S-Shaped": "g", "SGR-Delayed (Тед-Сгрм)": "m"}
-    fig, axes = plt.subplots(1, 3, figsize=(18, 5.5))
+    # три графіки стовпчиком (у звіті на ширину сторінки 1 x 3 виходив задрібним)
+    fig, axes = plt.subplots(3, 1, figsize=(10, 13))
     for ax, (key, r) in zip(axes, res.items()):
         t_full, y_full, split = r["t_data"], r["y_data"], r["split_idx"]
         tt = np.linspace(1, t_full[-1], 300)
@@ -143,7 +144,7 @@ def plot_results(res, path=None):
         ax.set_xlabel('Період тестування')
         ax.set_ylabel('Кумулятивні помилки')
         ax.grid(True, linestyle=':', alpha=0.6)
-        ax.legend(fontsize=8, loc='lower right')
+        ax.legend(fontsize=9, loc='lower right')
     plt.tight_layout()
     if path:
         fig.savefig(path, dpi=120, bbox_inches="tight")

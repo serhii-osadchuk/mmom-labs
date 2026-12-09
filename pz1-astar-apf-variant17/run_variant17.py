@@ -33,10 +33,16 @@ def draw(res, fname, title):
         h, a = np.array(d.history), np.array(d.path)
         plt.plot(a[:, 0], a[:, 1], '--', color=COLORS[i], alpha=0.4, label=f'A* План Дрон {d.id}')
         plt.plot(h[:, 0], h[:, 1], color=COLORS[i], linewidth=2.5, label=f'Траєкторія Дрон {d.id}')
-        plt.plot(h[0][0], h[0][1], 'o', color=COLORS[i], markersize=8)
-        plt.plot(d.goal[0], d.goal[1], '*', color=COLORS[i], markersize=12)
+        # позначення за методичними вказівками варіанта: коло - поточне положення дрона, «×» - цільова точка
+        # (порожнє коло, щоб у кінцевому кадрі «×» цілі було видно всередині); старт - малий квадрат
+        plt.plot(h[0][0], h[0][1], 's', color=COLORS[i], markersize=6)
+        plt.plot(h[-1][0], h[-1][1], 'o', mfc='none', mec=COLORS[i], mew=2.5, markersize=16)
+        plt.plot(d.goal[0], d.goal[1], 'x', color=COLORS[i], markersize=11, mew=3)
+    plt.plot([], [], 'o', mfc='none', mec='k', mew=2, ms=10, label='поточне положення дрона')
+    plt.plot([], [], 'x', color='k', mew=2.5, ms=9, label='цільова точка')
+    plt.plot([], [], 's', color='k', ms=5, label='старт')
     plt.xlabel("X (метри)"); plt.ylabel("Y (метри)")
-    plt.legend(loc='upper right', fontsize=8)
+    plt.legend(loc='upper left', bbox_to_anchor=(1.01, 1.0), fontsize=9)   # поза полем: не закриває цілі в кутах
     plt.gca().set_aspect('equal')
     plt.savefig(OUT / fname, dpi=130, bbox_inches='tight')
     plt.close()
