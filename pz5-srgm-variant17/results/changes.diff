@@ -1,12 +1,12 @@
 --- original/srgm_experiment_original.py	2026-11-22 22:16:47
-+++ srgm_variant17.py	2026-11-22 22:20:03
-@@ -1,136 +1,169 @@
++++ srgm_variant17.py	2026-12-09 20:58:04
+@@ -1,136 +1,156 @@
 -# Автор прототипу: Пасічник Роман Мирославович, навчальні матеріали курсу ЗУНУ (використано в навчальних цілях).
 -# Прототип викладача (лістинг 2, стор. 5-8, «Python-код комплексного експерименту»): Prakt_8_1General+.pdf.
 -# Три моделі NHPP (Goel-Okumoto, Yamada S-Shaped, SGR-Delayed / «Тед-Сгрм»), генерація даних трьох сценаріїв,
 -# підбір параметрів (LSE) на навчальній вибірці, RMSE на контрольній. Перенесено з PDF БЕЗ змін: код компілюється
 -# як є (перенесені рядки опинились усередині дужок); прибрано лише кінцеві пробіли та зайві порожні рядки.
-+# Основа (моделі m_goel, m_yamada, m_sgr_delayed, функція run_experiment, генерація даних, графіки): прототип
++# Основа (моделі m_goel, m_yamada, m_sgr_delayed, функція run_experiment, три сценарії, графіки 1 x 3): прототип
 +# Пасічника Романа Мирославовича з навчальних матеріалів курсу ЗУНУ (Prakt_8_1General+.pdf, лістинг 2 «комплексний
 +# експеримент»; метрика MARE - з лістингу 1). Див. original/.
 +# Адаптація для варіанта 17 (зміни C1-C5): Осадчук Сергій, аспірант 1 р. н., ЗУНУ (спец. G7), 2026.
@@ -14,21 +14,29 @@
 +#
 +# Усі відмінності від прототипу позначено коментарями [ВАРІАНТ] (дані варіанта) або [ЗМІНА] (правка коду)
 +# і розписано в CHANGES.md; повний перелік рядків: results/changes.diff.
++import itertools
  import numpy as np
  from scipy.optimize import minimize
  import matplotlib.pyplot as plt
  
  # =====================================================================
-+# 0. ДАНІ ВАРІАНТА 17 (Prakt_8_2_variants+.pdf, рядок 17)   [ВАРІАНТ]
++# 0. ДАНІ ВАРІАНТА 17 (Prakt_8_2_variants+2.pdf, «Варіант 17»)   [ВАРІАНТ]
++# Кумулятивна кількість виявлених відмов m(t), N = 35 часових точок; три ряди замість згенерованих сценаріїв
 +# =====================================================================
-+SCENARIO_17 = "Розгін тестування нових модулів"
-+PROCESS_17 = "yamada"                  # генеруючий процес: Yamada Process
-+A_17, B_17, R_17 = 225.0, 0.16, None   # параметри генеруючого процесу (r - лише для Delayed)
-+EXPECTED_WINNER = "Yamada S-Shaped"    # очікувана модель-переможець за таблицею
-+T_PERIODS = 30                         # T = 30 періодів (тижнів) тестування
-+SPLIT_RATIO = 0.8                      # [ЗМІНА C2] навчальна вибірка t = 1..24, контрольна t = 25..30 (у прототипі 0.75)
-+NOISE_SIGMA = 1.5                      # шум генератора, як у прототипі
-+SEED = 42                              # зерно генератора, як у прототипі
++SERIES_17 = {
++    "С1": [6, 11, 16, 21, 25, 29, 33, 37, 40, 43, 46, 49, 52, 54, 56, 58, 60, 62, 64, 65, 67, 68, 69, 70, 71,
++           72, 73, 74, 75, 75, 76, 77, 77, 78, 78],
++    "С2": [1, 2, 4, 7, 10, 14, 19, 24, 29, 34, 39, 44, 49, 53, 57, 61, 64, 67, 70, 72, 74, 76, 78, 79, 80, 81,
++           82, 83, 83, 84, 84, 85, 85, 85, 85],
++    "С3": [0, 1, 2, 3, 4, 6, 9, 12, 17, 22, 28, 35, 42, 49, 56, 62, 67, 71, 75, 78, 80, 82, 83, 84, 85, 86, 86,
++           87, 87, 87, 87, 88, 88, 88, 88],
++}
++# Тип процесу кожного ряду за описом у таблиці варіантів
++SERIES_TYPE = {"С1": "Goel-Okumoto (монотонне спадання інтенсивності)",
++               "С2": "Yamada S-Shaped (S-подібний розгін)",
++               "С3": "Inflection S-Shaped / SGR-Delayed (асиметрична S-крива із затримкою)"}
++SPLIT_RATIO = 0.75       # як у прототипі (у новій таблиці варіантів розбиття не задано); див. sensitivity.py
++R_MAX = 100.0            # [ЗМІНА C3] верхня межа r моделі SGR (у прототипі 10 - оптимум упирався в межу)
 +
 +# =====================================================================
  # 1. МАТЕМАТИЧНЕ ОПИСАННЯ МОДЕЛЕЙ-КАНДИДАТІВ
@@ -50,169 +58,142 @@
      """Delayed / Inflection S-Shaped Model (Тед-Сгрм)"""
      return a * (1 - np.exp(-b * t)) / (1 + r * np.exp(-b * t))
  
-+
-+MODELS = {"Goel-Okumoto": m_goel, "Yamada S-Shaped": m_yamada, "SGR-Delayed (Тед-Сгрм)": m_sgr_delayed}
-+
-+
-+# [ЗМІНА C3] метрики точності на контрольній вибірці: RMSE (лістинг 2) і MARE (функція evaluate з лістингу 1)
+-# =====================================================================
+-# 2. ФУНКЦІЯ ПРОВЕДЕННЯ ЕКСПЕРИМЕНТУ ТА ОЦІНКИ НА ТЕСТОВІЙ ВИБІРЦІ
+-# =====================================================================
+ 
+-def run_experiment(scenario_name, t_data, y_data, split_ratio=0.75):
+-    split_idx = int(len(t_data) * split_ratio)
+-    t_train, y_train = t_data[:split_idx], y_data[:split_idx]
+-    t_test, y_test = t_data[split_idx:], y_data[split_idx:]
++MODELS = {"Goel-Okumoto": (m_goel, 2), "Yamada S-Shaped": (m_yamada, 2), "SGR-Delayed (Тед-Сгрм)": (m_sgr_delayed, 3)}
+ 
+-    # Оптимізація параметрів на навчальній вибірці (MSE Loss)
+-    def fit_goel(t, y):
+-        res = minimize(lambda p: np.sum((y - m_goel(t, p[0], p[1]))**2), [y[-1]*1.2, 0.1], bounds=[(1,
+-10000), (0.0001, 1)])
+-        return res.x
+ 
+-    def fit_yamada(t, y):
+-        res = minimize(lambda p: np.sum((y - m_yamada(t, p[0], p[1]))**2), [y[-1]*1.2, 0.1],
+-bounds=[(1, 10000), (0.0001, 1)])
+-        return res.x
++# [ЗМІНА C3] підбір параметрів із кількох початкових наближень (у прототипі - одне: [1.2·y_last, 0.1, 0.5]);
++# з одного старту оптимізатор може зупинитись у локальному мінімумі, і переможець залежить від випадку
++def fit_multistart(func, n_params, t, y, r_max=R_MAX):
++    a_starts = [y[-1] * k for k in (1.0, 1.2, 1.5, 2.0)]
++    b_starts = [0.02, 0.05, 0.1, 0.2, 0.4]
++    r_starts = [0.1, 0.5, 2.0, 10.0, 50.0] if n_params == 3 else [None]
++    bounds = [(1, 10000), (0.0001, 1)] + ([(0, r_max)] if n_params == 3 else [])
++    best = None
++    for a0, b0, r0 in itertools.product(a_starts, b_starts, r_starts):
++        x0 = [a0, b0] + ([r0] if n_params == 3 else [])
++        res = minimize(lambda p: np.sum((y - func(t, *p)) ** 2), x0, bounds=bounds)
++        if best is None or res.fun < best.fun:
++            best = res
++    return best.x, float(best.fun)
+ 
+-    def fit_sgr(t, y):
+-        res = minimize(lambda p: np.sum((y - m_sgr_delayed(t, p[0], p[1], p[2]))**2), [y[-1]*1.2, 0.1,
+-0.5], bounds=[(1, 10000), (0.0001, 1), (0, 10)])
+-        return res.x
+ 
+-    p_goel = fit_goel(t_train, y_train)
+-    p_yamada = fit_yamada(t_train, y_train)
+-    p_sgr = fit_sgr(t_train, y_train)
++# [ЗМІНА C4] метрики точності на контрольній вибірці: RMSE (лістинг 2) і MARE (функція evaluate з лістингу 1)
 +def evaluate(model_func, params, t_val, y_val):
 +    preds = model_func(t_val, *params)
 +    rmse = np.sqrt(np.mean((y_val - preds) ** 2))
 +    mare = np.mean(np.abs((y_val - preds) / y_val)) * 100
 +    return rmse, mare, preds
-+
-+
- # =====================================================================
- # 2. ФУНКЦІЯ ПРОВЕДЕННЯ ЕКСПЕРИМЕНТУ ТА ОЦІНКИ НА ТЕСТОВІЙ ВИБІРЦІ
- # =====================================================================
- 
--def run_experiment(scenario_name, t_data, y_data, split_ratio=0.75):
--    split_idx = int(len(t_data) * split_ratio)
-+def run_experiment(scenario_name, t_data, y_data, split_ratio=SPLIT_RATIO, verbose=True):
-+    split_idx = int(round(len(t_data) * split_ratio))   # [ЗМІНА C2] round: 30 * 0.8 = 24.000000000000004 -> 24
-     t_train, y_train = t_data[:split_idx], y_data[:split_idx]
-     t_test, y_test = t_data[split_idx:], y_data[split_idx:]
- 
--    # Оптимізація параметрів на навчальній вибірці (MSE Loss)
-+    # Оптимізація параметрів на навчальній вибірці (MSE Loss) - як у прототипі
-     def fit_goel(t, y):
-         res = minimize(lambda p: np.sum((y - m_goel(t, p[0], p[1]))**2), [y[-1]*1.2, 0.1], bounds=[(1,
--10000), (0.0001, 1)])
-+                       10000), (0.0001, 1)])
-         return res.x
- 
-     def fit_yamada(t, y):
-         res = minimize(lambda p: np.sum((y - m_yamada(t, p[0], p[1]))**2), [y[-1]*1.2, 0.1],
--bounds=[(1, 10000), (0.0001, 1)])
-+                       bounds=[(1, 10000), (0.0001, 1)])
-         return res.x
- 
-     def fit_sgr(t, y):
-         res = minimize(lambda p: np.sum((y - m_sgr_delayed(t, p[0], p[1], p[2]))**2), [y[-1]*1.2, 0.1,
--0.5], bounds=[(1, 10000), (0.0001, 1), (0, 10)])
-+                       0.5], bounds=[(1, 10000), (0.0001, 1), (0, 10)])
-         return res.x
- 
--    p_goel = fit_goel(t_train, y_train)
--    p_yamada = fit_yamada(t_train, y_train)
--    p_sgr = fit_sgr(t_train, y_train)
-+    params = {"Goel-Okumoto": fit_goel(t_train, y_train),
-+              "Yamada S-Shaped": fit_yamada(t_train, y_train),
-+              "SGR-Delayed (Тед-Сгрм)": fit_sgr(t_train, y_train)}
  
 -    # Оцінка на контрольній (тестовій) вибірці
 -    pred_goel = m_goel(t_test, *p_goel)
 -    pred_yamada = m_yamada(t_test, *p_yamada)
 -    pred_sgr = m_sgr_delayed(t_test, *p_sgr)
-+    # Оцінка на контрольній (тестовій) вибірці: RMSE і MARE  [ЗМІНА C3]
-+    results = {}
-+    for name, func in MODELS.items():
-+        rmse, mare, preds = evaluate(func, params[name], t_test, y_test)
-+        results[name] = {"params": [float(x) for x in params[name]], "rmse": float(rmse), "mare": float(mare),
-+                         "pred_test": preds}
  
 -    rmse_goel = np.sqrt(np.mean((y_test - pred_goel)**2))
 -    rmse_yamada = np.sqrt(np.mean((y_test - pred_yamada)**2))
 -    rmse_sgr = np.sqrt(np.mean((y_test - pred_sgr)**2))
-+    winner = min(results, key=lambda k: results[k]["rmse"])
-+    winner_mare = min(results, key=lambda k: results[k]["mare"])
- 
+-
 -    results = {
 -        "Goel-Okumoto": rmse_goel,
 -        "Yamada S-Shaped": rmse_yamada,
 -        "SGR-Delayed (Тед-Сгрм)": rmse_sgr
 -    }
-+    if verbose:
-+        print(f"=== {scenario_name.upper()} ===")
-+        print(f"{'Модель':<24} | {'Параметри':<28} | {'RMSE':>7} | {'MARE, %':>7}")
-+        for name, r in results.items():
-+            p = ", ".join(f"{k}={v:.3f}" if k != "a" else f"a={v:.1f}" for k, v in zip("abr", r["params"]))
-+            print(f"{name:<24} | {p:<28} | {r['rmse']:7.3f} | {r['mare']:7.3f}")
-+        print(f"► ПЕРЕМОЖЕЦЬ за RMSE: {winner}; за MARE: {winner_mare}\n")
- 
+-
 -    winner = min(results, key=results.get)
-+    return {"t_data": t_data, "y_data": y_data, "t_test": t_test, "split_idx": split_idx,
-+            "results": results, "winner": winner, "winner_mare": winner_mare}
- 
+-
 -    print(f"=== {scenario_name.upper()} ===")
 -    print(f"RMSE Goel-Okumoto:      {rmse_goel:.3f}")
 -    print(f"RMSE Yamada S-Shaped:    {rmse_yamada:.3f}")
 -    print(f"RMSE SGR-Delayed:        {rmse_sgr:.3f}")
 -    print(f"► ПЕРЕМОЖЕЦЬ: {winner}\n")
- 
+-
 -    return t_data, y_data, t_test, winner, (pred_goel, pred_yamada, pred_sgr)
 -
  # =====================================================================
 -# 3. ГЕНЕРАЦІЯ ЕКСПЕРИМЕНТАЛЬНИХ ДАНИХ ДЛЯ 3 СЦЕНАРІЇВ
-+# 3. ГЕНЕРАЦІЯ ЕКСПЕРИМЕНТАЛЬНИХ ДАНИХ ВАРІАНТА 17
++# 2. ФУНКЦІЯ ПРОВЕДЕННЯ ЕКСПЕРИМЕНТУ ТА ОЦІНКИ НА ТЕСТОВІЙ ВИБІРЦІ
  # =====================================================================
  
 -np.random.seed(42)
 -t_timeline = np.arange(1, 31)
-+def generate_data(process=PROCESS_17, a=A_17, b=B_17, r=R_17, sigma=NOISE_SIGMA, seed=SEED, T=T_PERIODS):
-+    """[ЗМІНА C1] генератор прототипу (m(t) + нормальний шум, округлення, кумулятивний максимум),
-+    винесений у функцію з параметрами варіанта (у прототипі - три фіксовані сценарії на рівні модуля)."""
-+    np.random.seed(seed)
-+    t = np.arange(1, T + 1)
-+    base = {"goel": lambda: m_goel(t, a, b), "yamada": lambda: m_yamada(t, a, b),
-+            "delayed": lambda: m_sgr_delayed(t, a, b, r)}[process]()
-+    y = base + np.random.normal(0, sigma, len(t))
-+    y = np.maximum.accumulate(np.round(y))
-+    return t, y
++def run_experiment(scenario_name, t_data, y_data, split_ratio=SPLIT_RATIO, r_max=R_MAX, verbose=True):
++    split_idx = int(len(t_data) * split_ratio)
++    t_train, y_train = t_data[:split_idx], y_data[:split_idx]
++    t_test, y_test = t_data[split_idx:], y_data[split_idx:]
  
 -# Сценарій 1: Генерація під Goel-Okumoto (монотонне спадання швидкості)
 -y_scen1 = m_goel(t_timeline, a=200, b=0.12) + np.random.normal(0, 1.5, len(t_timeline))
 -y_scen1 = np.maximum.accumulate(np.round(y_scen1))
++    results = {}
++    for name, (func, k) in MODELS.items():
++        params, sse = fit_multistart(func, k, t_train, y_train, r_max)
++        rmse, mare, preds = evaluate(func, params, t_test, y_test)
++        aic = len(t_train) * np.log(sse / len(t_train)) + 2 * k   # [ЗМІНА C4] AIC на навчальній вибірці (LSE)
++        results[name] = {"params": [float(x) for x in params], "rmse": float(rmse), "mare": float(mare),
++                         "aic": float(aic), "pred_test": preds,
++                         "at_bound": bool(k == 3 and params[2] >= r_max - 1e-6)}
  
 -# Сценарій 2: Генерація під Yamada (S-подібний розгін середньої тривалості)
 -y_scen2 = m_yamada(t_timeline, a=220, b=0.18) + np.random.normal(0, 1.5, len(t_timeline))
 -y_scen2 = np.maximum.accumulate(np.round(y_scen2))
--
++    winner = min(results, key=lambda q: results[q]["rmse"])
++    winner_mare = min(results, key=lambda q: results[q]["mare"])
++    winner_aic = min(results, key=lambda q: results[q]["aic"])
+ 
 -# Сценарій 3: Генерація під SGR-Delayed (асиметрична S-крива з затримкою)
 -y_scen3 = m_sgr_delayed(t_timeline, a=250, b=0.22, r=2.5) + np.random.normal(0, 1.5,
 -len(t_timeline))
 -y_scen3 = np.maximum.accumulate(np.round(y_scen3))
--
++    if verbose:
++        print(f"=== {scenario_name.upper()} ===  (навчання t = 1…{split_idx}, контроль t = {split_idx + 1}…{len(t_data)})")
++        print(f"{'Модель':<24} | {'Параметри':<30} | {'RMSE':>7} | {'MARE, %':>7} | {'AIC':>7}")
++        for name, r in results.items():
++            p = ", ".join(f"{k}={v:.1f}" if k == "a" else f"{k}={v:.3f}" for k, v in zip("abr", r["params"]))
++            print(f"{name:<24} | {p:<30} | {r['rmse']:7.3f} | {r['mare']:7.3f} | {r['aic']:7.1f}")
++        print(f"► ПЕРЕМОЖЕЦЬ за RMSE: {winner}; за MARE: {winner_mare}; за AIC: {winner_aic}\n")
+ 
++    return {"t_data": t_data, "y_data": y_data, "t_test": t_test, "split_idx": split_idx, "results": results,
++            "winner": winner, "winner_mare": winner_mare, "winner_aic": winner_aic}
++
++
  # =====================================================================
 -# 4. ЗАПУСК ТА ВІЗУАЛІЗАЦІЯ РЕЗУЛЬТАТІВ
-+# 4. ВІЗУАЛІЗАЦІЯ РЕЗУЛЬТАТІВ
++# 3. ЗАПУСК ТА ВІЗУАЛІЗАЦІЯ РЕЗУЛЬТАТІВ
  # =====================================================================
  
 -res1 = run_experiment("Сценарій 1 (Максимальний старт з t=0)", t_timeline, y_scen1)
 -res2 = run_experiment("Сценарій 2 (Помірний розгін команд)", t_timeline, y_scen2)
 -res3 = run_experiment("Сценарій 3 (Залежні дефекти та важкий хвіст)", t_timeline, y_scen3)
-+def plot_result(res, title, path=None):
-+    """[ЗМІНА C4] один сценарій (варіант 17): ліворуч - дані й криві моделей на всьому інтервалі (пунктир - навчання,
-+    суцільна - прогноз на контролі), праворуч - контрольні періоди крупно з RMSE / MARE у легенді."""
-+    t_full, y_full, split = res["t_data"], res["y_data"], res["split_idx"]
-+    tt = np.linspace(1, t_full[-1], 300)
-+    colors = {"Goel-Okumoto": "b", "Yamada S-Shaped": "g", "SGR-Delayed (Тед-Сгрм)": "m"}
-+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(13, 5), gridspec_kw={"width_ratios": [3, 2]})
-+    ax.plot(t_full[:split], y_full[:split], 'ko', ms=4, label='Навчальні дані (t = 1…%d)' % split)
-+    for a_ in (ax, ax2):
-+        a_.plot(t_full[split:], y_full[split:], 'ro', ms=6, label='Контрольні дані (t = %d…%d)' % (split + 1, t_full[-1]))
-+    for name, r in res["results"].items():
-+        f = MODELS[name]
-+        ax.plot(tt[tt <= split], f(tt[tt <= split], *r["params"]), colors[name] + '--', lw=1.2)
-+        ax.plot(tt[tt >= split], f(tt[tt >= split], *r["params"]), colors[name] + '-', lw=2, label=name)
-+        ax2.plot(res["t_test"], r["pred_test"], colors[name] + '-', marker='.', lw=2,
-+                 label=f"{name}: RMSE {r['rmse']:.2f}, MARE {r['mare']:.2f}%")
-+    ax.axvline(split + 0.5, color='gray', ls=':', lw=1)
-+    ax2.set_xlim(split + 0.5, t_full[-1] + 0.5)
-+    ax.set_title(f"{title}\n[Переможець: {res['winner']}]", fontsize=10, fontweight='bold')
-+    ax2.set_title("Контрольні періоди (прогноз моделей)", fontsize=10, fontweight='bold')
-+    for a_ in (ax, ax2):
-+        a_.set_xlabel('Період тестування')
-+        a_.set_ylabel('Кумулятивні помилки')
-+        a_.grid(True, linestyle=':', alpha=0.6)
-+    ax.legend(fontsize=8, loc='lower right')
-+    ax2.legend(fontsize=7, loc='upper left')
-+    plt.tight_layout()
-+    if path:
-+        fig.savefig(path, dpi=130, bbox_inches="tight")
-+        plt.close(fig)
-+    else:
-+        plt.show()
++def run_variant(split_ratio=SPLIT_RATIO, r_max=R_MAX, verbose=True):
++    """[ЗМІНА C1] три ряди варіанта 17 замість трьох згенерованих сценаріїв прототипу."""
++    t_timeline = np.arange(1, len(SERIES_17["С1"]) + 1)
++    return {key: run_experiment(f"{key}: {SERIES_TYPE[key]}", t_timeline, np.array(y, dtype=float),
++                                split_ratio, r_max, verbose)
++            for key, y in SERIES_17.items()}
  
 -# Побудова графіків
 -fig, axes = plt.subplots(1, 3, figsize=(18, 5))
@@ -222,10 +203,33 @@
 -    ("Сценарій 2: Перемога Yamada", res2, axes[1]),
 -    ("Сценарій 3: Перемога Тед-Сгрм", res3, axes[2])
 -]
-+def run_variant(verbose=True, **gen):
-+    """[ЗМІНА C5] сценарій варіанта 17 замість трьох демонстраційних сценаріїв прототипу."""
-+    t, y = generate_data(**gen)
-+    return run_experiment(f"Варіант 17: {SCENARIO_17}", t, y, verbose=verbose)
++def plot_results(res, path=None):
++    """[ЗМІНА C5] як у прототипі (1 x 3), але криві моделей - на всьому інтервалі (пунктир - навчання,
++    суцільна - прогноз на контролі), у легенді RMSE; збереження у файл."""
++    colors = {"Goel-Okumoto": "b", "Yamada S-Shaped": "g", "SGR-Delayed (Тед-Сгрм)": "m"}
++    fig, axes = plt.subplots(1, 3, figsize=(18, 5.5))
++    for ax, (key, r) in zip(axes, res.items()):
++        t_full, y_full, split = r["t_data"], r["y_data"], r["split_idx"]
++        tt = np.linspace(1, t_full[-1], 300)
++        ax.plot(t_full[:split], y_full[:split], 'ko', ms=4, label='Навчальні дані')
++        ax.plot(t_full[split:], y_full[split:], 'ro', ms=5, label='Тестові дані (Контроль)')
++        for name, m in r["results"].items():
++            f = MODELS[name][0]
++            ax.plot(tt[tt <= split], f(tt[tt <= split], *m["params"]), colors[name] + ':', lw=1.2)
++            ax.plot(tt[tt >= split], f(tt[tt >= split], *m["params"]), colors[name] + '-', lw=2,
++                    label=f"{name}: RMSE {m['rmse']:.2f}")
++        ax.axvline(split + 0.5, color='gray', ls=':', lw=1)
++        ax.set_title(f"Варіант 17, ряд {key}\n[Переможець: {r['winner']}]", fontsize=10, fontweight='bold')
++        ax.set_xlabel('Період тестування')
++        ax.set_ylabel('Кумулятивні помилки')
++        ax.grid(True, linestyle=':', alpha=0.6)
++        ax.legend(fontsize=8, loc='lower right')
++    plt.tight_layout()
++    if path:
++        fig.savefig(path, dpi=120, bbox_inches="tight")
++        plt.close(fig)
++    else:
++        plt.show()
  
 -for title, res, ax in scenarios:
 -    t_full, y_full, t_test, winner, preds = res
@@ -247,5 +251,4 @@
 -plt.tight_layout()
 -plt.show()
 +if __name__ == "__main__":
-+    res = run_variant()
-+    plot_result(res, f"Варіант 17: {SCENARIO_17} (Yamada, a = {A_17:g}, b = {B_17:g})")
++    plot_results(run_variant())

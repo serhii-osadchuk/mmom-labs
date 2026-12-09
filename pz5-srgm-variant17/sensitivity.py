@@ -1,54 +1,65 @@
 # Автор: Осадчук Сергій, аспірант 1 р. н., ЗУНУ (спец. G7), 2026
-"""РОЗГОРТКА: наскільки стійкий вибір моделі-переможця.
+"""РОЗГОРТКА: чи залежить вибір моделі від розбиття вибірки, межі r і способу підбору параметрів.
 
-Навіщо: дані генеруються з випадковим шумом, тож один запуск може бути «вдалим». Перевіряємо, як часто
-  перемагає Yamada S-Shaped при різних реалізаціях шуму і різному рівні шуму, та наскільки точно оцінюються a і b.
-Що робить: (1) 200 зерен генератора при σ = 1.5; (2) σ = 0.5 / 1.5 / 3 / 5 / 8 по 100 зерен; для кожного - частка
-  перемог кожної моделі за RMSE, середня оцінка a, b моделі Yamada.
+Навіщо: у новій таблиці варіантів розбиття не задано (у прототипі 0,75, у попередній редакції умови - 0,8), а підбір
+  параметрів у прототипі - з одного старту і з межею r ≤ 10. Перевіряємо, чи стійкий висновок.
+Що робить: (1) розбиття 0,70 / 0,75 / 0,80 / 0,85 при межі r = 10, 100, 1000 (підбір із кількох стартів);
+  (2) той самий набір розбиттів із підбором як у прототипі (один старт, r ≤ 10).
 Результат: results/sensitivity.json
 Запуск: python sensitivity.py"""
 import json
 import warnings
-from collections import Counter
 from pathlib import Path
 
 import numpy as np
+from scipy.optimize import minimize
 
 import srgm_variant17 as v
 
 OUT = Path(__file__).parent / "results"
+SPLITS = (0.70, 0.75, 0.80, 0.85)
 
 
-def batch(sigma, seeds):
-    wins, wins_mare, a_est, b_est, rmse_y = Counter(), Counter(), [], [], []
-    for s in seeds:
-        r = v.run_variant(verbose=False, sigma=sigma, seed=s)
-        wins[r["winner"]] += 1
-        wins_mare[r["winner_mare"]] += 1
-        a, b = r["results"]["Yamada S-Shaped"]["params"]
-        a_est.append(a), b_est.append(b), rmse_y.append(r["results"]["Yamada S-Shaped"]["rmse"])
-    n = len(seeds)
-    return {"sigma": sigma, "runs": n,
-            "win_share_rmse": {k: round(100 * c / n, 1) for k, c in wins.items()},
-            "win_share_mare": {k: round(100 * c / n, 1) for k, c in wins_mare.items()},
-            "yamada_a_mean": round(float(np.mean(a_est)), 2), "yamada_a_sd": round(float(np.std(a_est)), 2),
-            "yamada_b_mean": round(float(np.mean(b_est)), 4), "yamada_b_sd": round(float(np.std(b_est)), 4),
-            "yamada_rmse_mean": round(float(np.mean(rmse_y)), 3)}
+def prototype_fit_winners(split):
+    """Підбір точно як у лістингу 2: старт [1.2·y_last, 0.1(, 0.5)], межі a ≤ 10000, b ≤ 1, r ≤ 10; критерій RMSE."""
+    out = {}
+    t = np.arange(1, 36)
+    for key, y in v.SERIES_17.items():
+        y = np.array(y, dtype=float)
+        n = int(len(t) * split)
+        rmse = {}
+        for name, (f, k) in v.MODELS.items():
+            x0 = [y[n - 1] * 1.2, 0.1] + ([0.5] if k == 3 else [])
+            bnds = [(1, 10000), (0.0001, 1)] + ([(0, 10)] if k == 3 else [])
+            p = minimize(lambda q: np.sum((y[:n] - f(t[:n], *q)) ** 2), x0, bounds=bnds).x
+            rmse[name] = round(float(np.sqrt(np.mean((y[n:] - f(t[n:], *p)) ** 2))), 3)
+        out[key] = {"winner": min(rmse, key=rmse.get), "rmse": rmse}
+    return out
 
 
 def main():
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     OUT.mkdir(exist_ok=True)
-    seeds_main = batch(v.NOISE_SIGMA, range(1, 201))
-    noise = [batch(s, range(1, 101)) for s in (0.5, 1.5, 3.0, 5.0, 8.0)]
-    res = {"true": {"a": v.A_17, "b": v.B_17}, "seeds_sigma_1_5": seeds_main, "noise_sweep": noise}
-    (OUT / "sensitivity.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
-    print(f"200 зерен, σ = {v.NOISE_SIGMA}: частка перемог за RMSE {seeds_main['win_share_rmse']}")
-    print(f"  оцінка Yamada: a = {seeds_main['yamada_a_mean']} ± {seeds_main['yamada_a_sd']} (істинне {v.A_17:g}), "
-          f"b = {seeds_main['yamada_b_mean']} ± {seeds_main['yamada_b_sd']} (істинне {v.B_17:g})")
-    print("Рівень шуму (100 зерен на рівень):")
-    for r in noise:
-        print(f"  σ = {r['sigma']:3.1f}: перемоги за RMSE {r['win_share_rmse']}; RMSE Yamada {r['yamada_rmse_mean']}")
+    multistart = []
+    for r_max in (10.0, 100.0, 1000.0):
+        for split in SPLITS:
+            res = v.run_variant(split_ratio=split, r_max=r_max, verbose=False)
+            multistart.append({"r_max": r_max, "split": split,
+                               "winners": {k: r["winner"] for k, r in res.items()},
+                               "rmse": {k: {n: round(m["rmse"], 3) for n, m in r["results"].items()} for k, r in res.items()}})
+    proto = [{"split": s, **{"series": prototype_fit_winners(s)}} for s in SPLITS]
+    (OUT / "sensitivity.json").write_text(json.dumps({"multistart": multistart, "prototype_fit": proto}, indent=1,
+                                                     ensure_ascii=False), encoding="utf-8")
+    short = {"Goel-Okumoto": "Goel", "Yamada S-Shaped": "Yamada", "SGR-Delayed (Тед-Сгрм)": "SGR"}
+    print("Підбір із кількох стартів - переможець за RMSE (С1 / С2 / С3):")
+    for row in multistart:
+        w = row["winners"]
+        print(f"  r ≤ {row['r_max']:6.0f}, розбиття {row['split']:.2f}: " + " / ".join(short[w[k]] for k in ("С1", "С2", "С3")))
+    print("Підбір як у прототипі (один старт, r ≤ 10):")
+    for row in proto:
+        s = row["series"]
+        print(f"  розбиття {row['split']:.2f}: " + " / ".join(f"{short[s[k]['winner']]} (RMSE SGR {s[k]['rmse']['SGR-Delayed (Тед-Сгрм)']})"
+                                                         for k in ("С1", "С2", "С3")))
 
 
 if __name__ == "__main__":

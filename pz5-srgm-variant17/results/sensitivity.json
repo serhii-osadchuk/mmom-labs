@@ -1,111 +1,434 @@
 {
- "true": {
-  "a": 225.0,
-  "b": 0.16
- },
- "seeds_sigma_1_5": {
-  "sigma": 1.5,
-  "runs": 200,
-  "win_share_rmse": {
-   "Yamada S-Shaped": 99.5,
-   "SGR-Delayed (Тед-Сгрм)": 0.5
-  },
-  "win_share_mare": {
-   "Yamada S-Shaped": 99.5,
-   "SGR-Delayed (Тед-Сгрм)": 0.5
-  },
-  "yamada_a_mean": 225.21,
-  "yamada_a_sd": 1.4,
-  "yamada_b_mean": 0.1598,
-  "yamada_b_sd": 0.0014,
-  "yamada_rmse_mean": 1.507
- },
- "noise_sweep": [
+ "multistart": [
   {
-   "sigma": 0.5,
-   "runs": 100,
-   "win_share_rmse": {
-    "Yamada S-Shaped": 100.0
+   "r_max": 10.0,
+   "split": 0.7,
+   "winners": {
+    "С1": "SGR-Delayed (Тед-Сгрм)",
+    "С2": "SGR-Delayed (Тед-Сгрм)",
+    "С3": "SGR-Delayed (Тед-Сгрм)"
    },
-   "win_share_mare": {
-    "Yamada S-Shaped": 100.0
-   },
-   "yamada_a_mean": 225.04,
-   "yamada_a_sd": 0.52,
-   "yamada_b_mean": 0.16,
-   "yamada_b_sd": 0.0005,
-   "yamada_rmse_mean": 0.614
+   "rmse": {
+    "С1": {
+     "Goel-Okumoto": 0.943,
+     "Yamada S-Shaped": 7.405,
+     "SGR-Delayed (Тед-Сгрм)": 0.349
+    },
+    "С2": {
+     "Goel-Okumoto": 23.237,
+     "Yamada S-Shaped": 7.829,
+     "SGR-Delayed (Тед-Сгрм)": 1.268
+    },
+    "С3": {
+     "Goel-Okumoto": 20.425,
+     "Yamada S-Shaped": 30.373,
+     "SGR-Delayed (Тед-Сгрм)": 13.291
+    }
+   }
   },
   {
-   "sigma": 1.5,
-   "runs": 100,
-   "win_share_rmse": {
-    "Yamada S-Shaped": 99.0,
-    "SGR-Delayed (Тед-Сгрм)": 1.0
+   "r_max": 10.0,
+   "split": 0.75,
+   "winners": {
+    "С1": "SGR-Delayed (Тед-Сгрм)",
+    "С2": "SGR-Delayed (Тед-Сгрм)",
+    "С3": "SGR-Delayed (Тед-Сгрм)"
    },
-   "win_share_mare": {
-    "Yamada S-Shaped": 99.0,
-    "SGR-Delayed (Тед-Сгрм)": 1.0
-   },
-   "yamada_a_mean": 225.27,
-   "yamada_a_sd": 1.46,
-   "yamada_b_mean": 0.1597,
-   "yamada_b_sd": 0.0015,
-   "yamada_rmse_mean": 1.525
+   "rmse": {
+    "С1": {
+     "Goel-Okumoto": 0.703,
+     "Yamada S-Shaped": 6.573,
+     "SGR-Delayed (Тед-Сгрм)": 0.264
+    },
+    "С2": {
+     "Goel-Okumoto": 20.553,
+     "Yamada S-Shaped": 6.294,
+     "SGR-Delayed (Тед-Сгрм)": 1.201
+    },
+    "С3": {
+     "Goel-Okumoto": 21.47,
+     "Yamada S-Shaped": 22.219,
+     "SGR-Delayed (Тед-Сгрм)": 9.36
+    }
+   }
   },
   {
-   "sigma": 3.0,
-   "runs": 100,
-   "win_share_rmse": {
-    "Yamada S-Shaped": 94.0,
-    "SGR-Delayed (Тед-Сгрм)": 6.0
+   "r_max": 10.0,
+   "split": 0.8,
+   "winners": {
+    "С1": "SGR-Delayed (Тед-Сгрм)",
+    "С2": "SGR-Delayed (Тед-Сгрм)",
+    "С3": "SGR-Delayed (Тед-Сгрм)"
    },
-   "win_share_mare": {
-    "Yamada S-Shaped": 94.0,
-    "SGR-Delayed (Тед-Сгрм)": 6.0
-   },
-   "yamada_a_mean": 226.15,
-   "yamada_a_sd": 3.09,
-   "yamada_b_mean": 0.1591,
-   "yamada_b_sd": 0.0031,
-   "yamada_rmse_mean": 2.734
+   "rmse": {
+    "С1": {
+     "Goel-Okumoto": 0.642,
+     "Yamada S-Shaped": 5.789,
+     "SGR-Delayed (Тед-Сгрм)": 0.283
+    },
+    "С2": {
+     "Goel-Okumoto": 16.268,
+     "Yamada S-Shaped": 5.321,
+     "SGR-Delayed (Тед-Сгрм)": 0.954
+    },
+    "С3": {
+     "Goel-Okumoto": 21.909,
+     "Yamada S-Shaped": 16.832,
+     "SGR-Delayed (Тед-Сгрм)": 6.915
+    }
+   }
   },
   {
-   "sigma": 5.0,
-   "runs": 100,
-   "win_share_rmse": {
-    "Yamada S-Shaped": 85.0,
-    "SGR-Delayed (Тед-Сгрм)": 14.0,
-    "Goel-Okumoto": 1.0
+   "r_max": 10.0,
+   "split": 0.85,
+   "winners": {
+    "С1": "SGR-Delayed (Тед-Сгрм)",
+    "С2": "SGR-Delayed (Тед-Сгрм)",
+    "С3": "SGR-Delayed (Тед-Сгрм)"
    },
-   "win_share_mare": {
-    "Yamada S-Shaped": 86.0,
-    "SGR-Delayed (Тед-Сгрм)": 14.0
-   },
-   "yamada_a_mean": 227.99,
-   "yamada_a_sd": 5.58,
-   "yamada_b_mean": 0.1581,
-   "yamada_b_sd": 0.0053,
-   "yamada_rmse_mean": 4.214
+   "rmse": {
+    "С1": {
+     "Goel-Okumoto": 0.688,
+     "Yamada S-Shaped": 5.368,
+     "SGR-Delayed (Тед-Сгрм)": 0.289
+    },
+    "С2": {
+     "Goel-Okumoto": 14.418,
+     "Yamada S-Shaped": 4.78,
+     "SGR-Delayed (Тед-Сгрм)": 0.967
+    },
+    "С3": {
+     "Goel-Okumoto": 21.849,
+     "Yamada S-Shaped": 14.818,
+     "SGR-Delayed (Тед-Сгрм)": 6.039
+    }
+   }
   },
   {
-   "sigma": 8.0,
-   "runs": 100,
-   "win_share_rmse": {
-    "Yamada S-Shaped": 73.0,
-    "SGR-Delayed (Тед-Сгрм)": 21.0,
-    "Goel-Okumoto": 6.0
+   "r_max": 100.0,
+   "split": 0.7,
+   "winners": {
+    "С1": "SGR-Delayed (Тед-Сгрм)",
+    "С2": "SGR-Delayed (Тед-Сгрм)",
+    "С3": "SGR-Delayed (Тед-Сгрм)"
    },
-   "win_share_mare": {
-    "Yamada S-Shaped": 70.0,
-    "SGR-Delayed (Тед-Сгрм)": 23.0,
-    "Goel-Okumoto": 7.0
+   "rmse": {
+    "С1": {
+     "Goel-Okumoto": 0.943,
+     "Yamada S-Shaped": 7.405,
+     "SGR-Delayed (Тед-Сгрм)": 0.349
+    },
+    "С2": {
+     "Goel-Okumoto": 23.237,
+     "Yamada S-Shaped": 7.829,
+     "SGR-Delayed (Тед-Сгрм)": 2.903
+    },
+    "С3": {
+     "Goel-Okumoto": 20.425,
+     "Yamada S-Shaped": 30.373,
+     "SGR-Delayed (Тед-Сгрм)": 1.569
+    }
+   }
+  },
+  {
+   "r_max": 100.0,
+   "split": 0.75,
+   "winners": {
+    "С1": "SGR-Delayed (Тед-Сгрм)",
+    "С2": "SGR-Delayed (Тед-Сгрм)",
+    "С3": "SGR-Delayed (Тед-Сгрм)"
    },
-   "yamada_a_mean": 231.19,
-   "yamada_a_sd": 9.53,
-   "yamada_b_mean": 0.1575,
-   "yamada_b_sd": 0.0088,
-   "yamada_rmse_mean": 6.344
+   "rmse": {
+    "С1": {
+     "Goel-Okumoto": 0.703,
+     "Yamada S-Shaped": 6.573,
+     "SGR-Delayed (Тед-Сгрм)": 0.264
+    },
+    "С2": {
+     "Goel-Okumoto": 20.553,
+     "Yamada S-Shaped": 6.294,
+     "SGR-Delayed (Тед-Сгрм)": 2.291
+    },
+    "С3": {
+     "Goel-Okumoto": 21.47,
+     "Yamada S-Shaped": 22.219,
+     "SGR-Delayed (Тед-Сгрм)": 1.26
+    }
+   }
+  },
+  {
+   "r_max": 100.0,
+   "split": 0.8,
+   "winners": {
+    "С1": "SGR-Delayed (Тед-Сгрм)",
+    "С2": "SGR-Delayed (Тед-Сгрм)",
+    "С3": "SGR-Delayed (Тед-Сгрм)"
+   },
+   "rmse": {
+    "С1": {
+     "Goel-Okumoto": 0.642,
+     "Yamada S-Shaped": 5.789,
+     "SGR-Delayed (Тед-Сгрм)": 0.283
+    },
+    "С2": {
+     "Goel-Okumoto": 16.268,
+     "Yamada S-Shaped": 5.321,
+     "SGR-Delayed (Тед-Сгрм)": 1.65
+    },
+    "С3": {
+     "Goel-Okumoto": 21.909,
+     "Yamada S-Shaped": 16.832,
+     "SGR-Delayed (Тед-Сгрм)": 1.065
+    }
+   }
+  },
+  {
+   "r_max": 100.0,
+   "split": 0.85,
+   "winners": {
+    "С1": "SGR-Delayed (Тед-Сгрм)",
+    "С2": "SGR-Delayed (Тед-Сгрм)",
+    "С3": "SGR-Delayed (Тед-Сгрм)"
+   },
+   "rmse": {
+    "С1": {
+     "Goel-Okumoto": 0.688,
+     "Yamada S-Shaped": 5.368,
+     "SGR-Delayed (Тед-Сгрм)": 0.289
+    },
+    "С2": {
+     "Goel-Okumoto": 14.418,
+     "Yamada S-Shaped": 4.78,
+     "SGR-Delayed (Тед-Сгрм)": 1.553
+    },
+    "С3": {
+     "Goel-Okumoto": 21.849,
+     "Yamada S-Shaped": 14.818,
+     "SGR-Delayed (Тед-Сгрм)": 1.004
+    }
+   }
+  },
+  {
+   "r_max": 1000.0,
+   "split": 0.7,
+   "winners": {
+    "С1": "SGR-Delayed (Тед-Сгрм)",
+    "С2": "SGR-Delayed (Тед-Сгрм)",
+    "С3": "SGR-Delayed (Тед-Сгрм)"
+   },
+   "rmse": {
+    "С1": {
+     "Goel-Okumoto": 0.943,
+     "Yamada S-Shaped": 7.405,
+     "SGR-Delayed (Тед-Сгрм)": 0.349
+    },
+    "С2": {
+     "Goel-Okumoto": 23.237,
+     "Yamada S-Shaped": 7.829,
+     "SGR-Delayed (Тед-Сгрм)": 2.903
+    },
+    "С3": {
+     "Goel-Okumoto": 20.425,
+     "Yamada S-Shaped": 30.373,
+     "SGR-Delayed (Тед-Сгрм)": 1.569
+    }
+   }
+  },
+  {
+   "r_max": 1000.0,
+   "split": 0.75,
+   "winners": {
+    "С1": "SGR-Delayed (Тед-Сгрм)",
+    "С2": "SGR-Delayed (Тед-Сгрм)",
+    "С3": "SGR-Delayed (Тед-Сгрм)"
+   },
+   "rmse": {
+    "С1": {
+     "Goel-Okumoto": 0.703,
+     "Yamada S-Shaped": 6.573,
+     "SGR-Delayed (Тед-Сгрм)": 0.264
+    },
+    "С2": {
+     "Goel-Okumoto": 20.553,
+     "Yamada S-Shaped": 6.294,
+     "SGR-Delayed (Тед-Сгрм)": 2.291
+    },
+    "С3": {
+     "Goel-Okumoto": 21.47,
+     "Yamada S-Shaped": 22.219,
+     "SGR-Delayed (Тед-Сгрм)": 1.26
+    }
+   }
+  },
+  {
+   "r_max": 1000.0,
+   "split": 0.8,
+   "winners": {
+    "С1": "SGR-Delayed (Тед-Сгрм)",
+    "С2": "SGR-Delayed (Тед-Сгрм)",
+    "С3": "SGR-Delayed (Тед-Сгрм)"
+   },
+   "rmse": {
+    "С1": {
+     "Goel-Okumoto": 0.642,
+     "Yamada S-Shaped": 5.789,
+     "SGR-Delayed (Тед-Сгрм)": 0.283
+    },
+    "С2": {
+     "Goel-Okumoto": 16.268,
+     "Yamada S-Shaped": 5.321,
+     "SGR-Delayed (Тед-Сгрм)": 1.65
+    },
+    "С3": {
+     "Goel-Okumoto": 21.909,
+     "Yamada S-Shaped": 16.832,
+     "SGR-Delayed (Тед-Сгрм)": 1.065
+    }
+   }
+  },
+  {
+   "r_max": 1000.0,
+   "split": 0.85,
+   "winners": {
+    "С1": "SGR-Delayed (Тед-Сгрм)",
+    "С2": "SGR-Delayed (Тед-Сгрм)",
+    "С3": "SGR-Delayed (Тед-Сгрм)"
+   },
+   "rmse": {
+    "С1": {
+     "Goel-Okumoto": 0.688,
+     "Yamada S-Shaped": 5.368,
+     "SGR-Delayed (Тед-Сгрм)": 0.289
+    },
+    "С2": {
+     "Goel-Okumoto": 14.418,
+     "Yamada S-Shaped": 4.78,
+     "SGR-Delayed (Тед-Сгрм)": 1.553
+    },
+    "С3": {
+     "Goel-Okumoto": 21.849,
+     "Yamada S-Shaped": 14.818,
+     "SGR-Delayed (Тед-Сгрм)": 1.004
+    }
+   }
+  }
+ ],
+ "prototype_fit": [
+  {
+   "split": 0.7,
+   "series": {
+    "С1": {
+     "winner": "SGR-Delayed (Тед-Сгрм)",
+     "rmse": {
+      "Goel-Okumoto": 0.943,
+      "Yamada S-Shaped": 7.405,
+      "SGR-Delayed (Тед-Сгрм)": 0.349
+     }
+    },
+    "С2": {
+     "winner": "SGR-Delayed (Тед-Сгрм)",
+     "rmse": {
+      "Goel-Okumoto": 23.143,
+      "Yamada S-Shaped": 7.829,
+      "SGR-Delayed (Тед-Сгрм)": 1.268
+     }
+    },
+    "С3": {
+     "winner": "SGR-Delayed (Тед-Сгрм)",
+     "rmse": {
+      "Goel-Okumoto": 20.164,
+      "Yamada S-Shaped": 30.373,
+      "SGR-Delayed (Тед-Сгрм)": 13.291
+     }
+    }
+   }
+  },
+  {
+   "split": 0.75,
+   "series": {
+    "С1": {
+     "winner": "SGR-Delayed (Тед-Сгрм)",
+     "rmse": {
+      "Goel-Okumoto": 0.703,
+      "Yamada S-Shaped": 6.573,
+      "SGR-Delayed (Тед-Сгрм)": 0.264
+     }
+    },
+    "С2": {
+     "winner": "SGR-Delayed (Тед-Сгрм)",
+     "rmse": {
+      "Goel-Okumoto": 20.558,
+      "Yamada S-Shaped": 6.294,
+      "SGR-Delayed (Тед-Сгрм)": 1.201
+     }
+    },
+    "С3": {
+     "winner": "SGR-Delayed (Тед-Сгрм)",
+     "rmse": {
+      "Goel-Okumoto": 21.374,
+      "Yamada S-Shaped": 22.219,
+      "SGR-Delayed (Тед-Сгрм)": 9.36
+     }
+    }
+   }
+  },
+  {
+   "split": 0.8,
+   "series": {
+    "С1": {
+     "winner": "Goel-Okumoto",
+     "rmse": {
+      "Goel-Okumoto": 0.642,
+      "Yamada S-Shaped": 5.789,
+      "SGR-Delayed (Тед-Сгрм)": 3.421
+     }
+    },
+    "С2": {
+     "winner": "SGR-Delayed (Тед-Сгрм)",
+     "rmse": {
+      "Goel-Okumoto": 16.269,
+      "Yamada S-Shaped": 5.321,
+      "SGR-Delayed (Тед-Сгрм)": 0.954
+     }
+    },
+    "С3": {
+     "winner": "SGR-Delayed (Тед-Сгрм)",
+     "rmse": {
+      "Goel-Okumoto": 21.684,
+      "Yamada S-Shaped": 16.832,
+      "SGR-Delayed (Тед-Сгрм)": 6.915
+     }
+    }
+   }
+  },
+  {
+   "split": 0.85,
+   "series": {
+    "С1": {
+     "winner": "Goel-Okumoto",
+     "rmse": {
+      "Goel-Okumoto": 0.688,
+      "Yamada S-Shaped": 5.368,
+      "SGR-Delayed (Тед-Сгрм)": 3.998
+     }
+    },
+    "С2": {
+     "winner": "SGR-Delayed (Тед-Сгрм)",
+     "rmse": {
+      "Goel-Okumoto": 14.418,
+      "Yamada S-Shaped": 4.78,
+      "SGR-Delayed (Тед-Сгрм)": 0.967
+     }
+    },
+    "С3": {
+     "winner": "SGR-Delayed (Тед-Сгрм)",
+     "rmse": {
+      "Goel-Okumoto": 21.792,
+      "Yamada S-Shaped": 14.818,
+      "SGR-Delayed (Тед-Сгрм)": 6.039
+     }
+    }
+   }
   }
  ]
 }

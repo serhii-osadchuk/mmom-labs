@@ -1,11 +1,32 @@
 {
-  "train_periods": 22,
-  "test_periods": 8,
-  "rmse": {
-    "Goel-Okumoto": 31.849283779598448,
-    "Yamada S-Shaped": 1.2690757169887241,
-    "SGR-Delayed (Тед-Сгрм)": 9.425041684538368
+  "С1": {
+    "train_periods": 26,
+    "test_periods": 9,
+    "winner": "SGR-Delayed (Тед-Сгрм)",
+    "rmse": {
+      "Goel-Okumoto": 0.703,
+      "Yamada S-Shaped": 6.573,
+      "SGR-Delayed (Тед-Сгрм)": 0.264
+    }
   },
-  "winner": "Yamada S-Shaped",
-  "note": "розбиття 75/25 замість 80/20; MARE не обчислюється; поруч сценарії 1 і 3 прототипу"
+  "С2": {
+    "train_periods": 26,
+    "test_periods": 9,
+    "winner": "SGR-Delayed (Тед-Сгрм)",
+    "rmse": {
+      "Goel-Okumoto": 20.558,
+      "Yamada S-Shaped": 6.294,
+      "SGR-Delayed (Тед-Сгрм)": 1.201
+    }
+  },
+  "С3": {
+    "train_periods": 26,
+    "test_periods": 9,
+    "winner": "SGR-Delayed (Тед-Сгрм)",
+    "rmse": {
+      "Goel-Okumoto": 21.374,
+      "Yamada S-Shaped": 22.219,
+      "SGR-Delayed (Тед-Сгрм)": 9.36
+    }
+  }
 }
