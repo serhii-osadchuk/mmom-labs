@@ -1,0 +1,100 @@
+{
+ "scale_sweep": [
+  {
+   "scale_factor": 0.1,
+   "d_factor": [
+    2.0,
+    2.0
+   ],
+   "risk": [
+    490.36,
+    478.09
+   ],
+   "total": 968.45
+  },
+  {
+   "scale_factor": 0.25,
+   "d_factor": [
+    2.0,
+    1.9155
+   ],
+   "risk": [
+    490.36,
+    457.9
+   ],
+   "total": 948.26
+  },
+  {
+   "scale_factor": 0.5,
+   "d_factor": [
+    1.5571,
+    1.4578
+   ],
+   "risk": [
+    381.78,
+    348.47
+   ],
+   "total": 730.25
+  },
+  {
+   "scale_factor": 1.0,
+   "d_factor": [
+    1.2786,
+    1.2289
+   ],
+   "risk": [
+    313.48,
+    293.76
+   ],
+   "total": 607.24
+  },
+  {
+   "scale_factor": 2.0,
+   "d_factor": [
+    1.1393,
+    1.1144
+   ],
+   "risk": [
+    279.33,
+    266.4
+   ],
+   "total": 545.73
+  },
+  {
+   "scale_factor": 4.0,
+   "d_factor": [
+    1.0696,
+    1.0572
+   ],
+   "risk": [
+    262.25,
+    252.73
+   ],
+   "total": 514.98
+  },
+  {
+   "scale_factor": 8.0,
+   "d_factor": [
+    1.0348,
+    1.0286
+   ],
+   "risk": [
+    253.72,
+    245.89
+   ],
+   "total": 499.6
+  }
+ ],
+ "asymmetry": [
+  {
+   "name": "Threat 1: API Gateway Intrusion",
+   "dkl_P_Q": 0.2786,
+   "dkl_Q_P": 0.2262
+  },
+  {
+   "name": "Threat 2: Database Exfiltration",
+   "dkl_P_Q": 0.2289,
+   "dkl_Q_P": 0.1719
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+  "variant": 17,
+  "scale_factor": 2.0,
+  "threats_input": [
+    {
+      "name": "Threat 1: API Gateway Intrusion",
+      "p_base": 0.23,
+      "impact_usd": 1300.0,
+      "cvss_score": 8.2,
+      "baseline_distribution": [
+        0.8,
+        0.15,
+        0.05
+      ],
+      "observed_distribution": [
+        0.54,
+        0.28,
+        0.18
+      ]
+    },
+    {
+      "name": "Threat 2: Database Exfiltration",
+      "p_base": 0.378,
+      "impact_usd": 680.0,
+      "cvss_score": 9.3,
+      "baseline_distribution": [
+        0.85,
+        0.12,
+        0.03
+      ],
+      "observed_distribution": [
+        0.64,
+        0.23,
+        0.13
+      ]
+    }
+  ],
+  "threats": [
+    {
+      "name": "Threat 1: API Gateway Intrusion",
+      "p_base": 0.23,
+      "impact": 1300.0,
+      "cvss": 8.2,
+      "dkl_bits": 0.2786,
+      "d_factor": 1.1393,
+      "p_dynamic": 0.262,
+      "v_factor": 0.82,
+      "risk": 279.3296,
+      "risk_without_telemetry": 245.18,
+      "telemetry_increase_pct": 13.9284
+    },
+    {
+      "name": "Threat 2: Database Exfiltration",
+      "p_base": 0.378,
+      "impact": 680.0,
+      "cvss": 9.3,
+      "dkl_bits": 0.2289,
+      "d_factor": 1.1144,
+      "p_dynamic": 0.4213,
+      "v_factor": 0.93,
+      "risk": 266.4037,
+      "risk_without_telemetry": 239.0472,
+      "telemetry_increase_pct": 11.444
+    }
+  ],
+  "total_risk": 545.73,
+  "total_risk_without_telemetry": 484.23,
+  "share": {
+    "Threat 1: API Gateway Intrusion": 51.2,
+    "Threat 2: Database Exfiltration": 48.8
+  }
+}

@@ -1,0 +1,101 @@
+--- original/cyber_risk_original.py	2026-12-13 22:33:33
++++ cyber_risk_variant17.py	2026-12-13 22:34:39
+@@ -1,8 +1,10 @@
+-# Автор прототипу: Пасічник Роман Мирославович, навчальні матеріали курсу ЗУНУ (використано в навчальних цілях).
+-# Прототип викладача: Prakt_9_1General+.pdf («Практичне заняття 9_1. Кількісне оцінювання кіберзагрози»;
+-# самостійна робота, індивідуальне завдання 6): двофакторна модель кіберризику з дивергенцією Кульбака-Лейблера.
+-# Перенесено з PDF БЕЗ змін: код компілюється як є (перенесені рядки опинились усередині дужок або є коментарями);
+-# прибрано лише кінцеві пробіли та зайві порожні рядки.
++# Основа (клас TwoFactorCyberRiskEvaluator, методи calculate_dkl_factor і evaluate_and_report): прототип Пасічника
++# Романа Мирославовича з навчальних матеріалів курсу ЗУНУ (Prakt_9_1General+.pdf, див. original/cyber_risk_original.py).
++# Адаптація для варіанта 17 (зміни C1-C2): Осадчук Сергій, аспірант 1 р. н., ЗУНУ (спец. G7), 2026.
++# Самостійна робота, індивідуальне завдання 6: кількісне оцінювання кіберзагрози (модель D_KL + CVSS).
++#
++# Відмінності від прототипу позначено коментарями [ВАРІАНТ] (дані) або [ЗМІНА] (правка коду); див. CHANGES.md.
++# Логіку розрахунку ризику не змінено.
+ import numpy as np
+ import matplotlib.pyplot as plt
+ from scipy.stats import entropy
+@@ -37,6 +39,7 @@
+     def evaluate_and_report(self, threats_data: list, filename: str = "two_factor_risk_report.png", dpi: int =
+ 300):
+         total_system_risk = 0.0
++        results = []  # [ЗМІНА C2] результати по кожній загрозі (для тестів і звіту)
+         n_threats = len(threats_data)
+         fig, axes = plt.subplots(1, n_threats, figsize=(13, 5), sharey=True)
+         if n_threats == 1:
+@@ -70,6 +73,8 @@
+             # 4. Розрахунок часткового ризику
+             risk_k = p_dynamic * impact * v_factor
+             total_system_risk += risk_k
++            results.append({'name': name, 'p_base': p_base, 'impact': impact, 'cvss': cvss, 'dkl_bits': dkl_val,
++                            'd_factor': d_factor, 'p_dynamic': p_dynamic, 'v_factor': v_factor, 'risk': risk_k})  # [ЗМІНА C2]
+ 
+             # Консольний вивід
+             print(f"\n[Вектор загрози]: {name}")
+@@ -101,7 +106,8 @@
+ 
+             text_str = f"p_base: {p_base}\nCVSS: {cvss}\nRisk: ${risk_k:.2f}"
+             props = dict(boxstyle='round', facecolor='wheat', alpha=0.4)
+-            ax.text(0.03, 0.95, text_str, transform=ax.transAxes, fontsize=8,
++            # [ЗМІНА C3] блок посередині вгорі: у лівому куті він закривав високий стовпчик першого стану
++            ax.text(0.37, 0.95, text_str, transform=ax.transAxes, fontsize=8,
+                     verticalalignment='top', bbox=props)
+ 
+         print("\n" + "-" * 70)
+@@ -114,30 +120,32 @@
+         plt.savefig(filename, dpi=dpi, bbox_inches='tight')
+         print(f"\n[Експорт] Графічний звіт успішно збережено у файл: {os.path.abspath(filename)}")
+         plt.show()
++        return {'threats': results, 'total_risk': total_system_risk}  # [ЗМІНА C2]
+ 
+ # ==========================================
+-# ПРИКЛАД ВИКОРИСТАННЯ (2 вектори загроз)
++# [ВАРІАНТ] ДАНІ ВАРІАНТА 17 (Prakt_9_1_1_Var+.pdf, рядок 17). Для іншого варіанта змінюється лише цей список.
++# Збиток - у тих самих одиницях, що й у таблиці (колонка «Impact (USD)»; у легенді таблиці - «тис. грн»).
+ # ==========================================
+-if __name__ == "__main__":
+-    system_threats = [
+-        {
+-            'name': 'Threat 1: API Gateway Intrusion',
+-            'p_base': 0.15,
+-            'impact_usd': 500.0,
+-            'cvss_score': 9.8,
+-            'baseline_distribution': [0.80, 0.15, 0.05],  # Q (норма)
+-            'observed_distribution': [0.70, 0.20, 0.10]   # P (аномалія)
+-        },
+-        {
+-            'name': 'Threat 2: Database Exfiltration',
+-            'p_base': 0.25,
+-            'impact_usd': 200.0,
+-            'cvss_score': 8.5,
+-            'baseline_distribution': [0.85, 0.12, 0.03],  # Q (норма)
+-            'observed_distribution': [0.80, 0.15, 0.05]   # P (аномалія)
+-        }
++SCALE_FACTOR = 2.0   # коефіцієнт чутливості до аномалій C_scale (як у прототипі)
++THREATS_17 = [
++    {
++        'name': 'Threat 1: API Gateway Intrusion',
++        'p_base': 0.230,
++        'impact_usd': 1300.0,
++        'cvss_score': 8.2,
++        'baseline_distribution': [0.80, 0.15, 0.05],  # Q (норма)
++        'observed_distribution': [0.54, 0.28, 0.18]   # P (поточний)
++    },
++    {
++        'name': 'Threat 2: Database Exfiltration',
++        'p_base': 0.378,
++        'impact_usd': 680.0,
++        'cvss_score': 9.3,
++        'baseline_distribution': [0.85, 0.12, 0.03],  # Q (норма)
++        'observed_distribution': [0.64, 0.23, 0.13]   # P (поточний)
++    }
++]
+ 
+-    ]
+-
+-    evaluator = TwoFactorCyberRiskEvaluator(scale_factor=2.0)
+-    evaluator.evaluate_and_report(system_threats, filename="two_factor_risk_report.png", dpi=300)
++if __name__ == "__main__":
++    evaluator = TwoFactorCyberRiskEvaluator(scale_factor=SCALE_FACTOR)
++    evaluator.evaluate_and_report(THREATS_17, filename="variant17_risk_report.png", dpi=300)
