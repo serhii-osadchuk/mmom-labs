@@ -1,0 +1,243 @@
+{
+ "admin_share": [
+  {
+   "share": 0.0,
+   "risk": 100.0,
+   "risk_uncapped": 150.0,
+   "suspicious": [
+    [
+     "login",
+     "qwinsta"
+    ],
+    [
+     "qwinsta",
+     "psexec"
+    ],
+    [
+     "psexec",
+     "mimikatz"
+    ],
+    [
+     "mimikatz",
+     "exfil"
+    ]
+   ]
+  },
+  {
+   "share": 0.02,
+   "risk": 100.0,
+   "risk_uncapped": 125.0,
+   "suspicious": [
+    [
+     "login",
+     "qwinsta"
+    ],
+    [
+     "psexec",
+     "mimikatz"
+    ],
+    [
+     "mimikatz",
+     "exfil"
+    ]
+   ]
+  },
+  {
+   "share": 0.05,
+   "risk": 100.0,
+   "risk_uncapped": 100.0,
+   "suspicious": [
+    [
+     "psexec",
+     "mimikatz"
+    ],
+    [
+     "mimikatz",
+     "exfil"
+    ]
+   ]
+  },
+  {
+   "share": 0.1,
+   "risk": 100.0,
+   "risk_uncapped": 100.0,
+   "suspicious": [
+    [
+     "psexec",
+     "mimikatz"
+    ],
+    [
+     "mimikatz",
+     "exfil"
+    ]
+   ]
+  },
+  {
+   "share": 0.2,
+   "risk": 100.0,
+   "risk_uncapped": 100.0,
+   "suspicious": [
+    [
+     "psexec",
+     "mimikatz"
+    ],
+    [
+     "mimikatz",
+     "exfil"
+    ]
+   ]
+  },
+  {
+   "share": 0.5,
+   "risk": 100.0,
+   "risk_uncapped": 100.0,
+   "suspicious": [
+    [
+     "psexec",
+     "mimikatz"
+    ],
+    [
+     "mimikatz",
+     "exfil"
+    ]
+   ]
+  }
+ ],
+ "seeds": {
+  "s_test_min": 0.6779,
+  "s_test_max": 0.7779,
+  "test_vector_anomaly_rate": 1.0,
+  "s_legit_max": 0.434,
+  "legit_vector_anomaly_rate": 0.0,
+  "train_share_s_ge_0_6_mean": 0.0293
+ },
+ "p_threshold": [
+  {
+   "threshold": 0.01,
+   "suspicious": [
+    [
+     "psexec",
+     "mimikatz"
+    ],
+    [
+     "mimikatz",
+     "exfil"
+    ]
+   ],
+   "risk": 100.0
+  },
+  {
+   "threshold": 0.05,
+   "suspicious": [
+    [
+     "psexec",
+     "mimikatz"
+    ],
+    [
+     "mimikatz",
+     "exfil"
+    ]
+   ],
+   "risk": 100.0
+  },
+  {
+   "threshold": 0.25,
+   "suspicious": [
+    [
+     "login",
+     "qwinsta"
+    ],
+    [
+     "psexec",
+     "mimikatz"
+    ],
+    [
+     "mimikatz",
+     "exfil"
+    ]
+   ],
+   "risk": 100.0
+  }
+ ],
+ "legit_rows": [
+  {
+   "row": 4,
+   "risk": 0.0,
+   "is_anomaly": false,
+   "s_value": 0.3905,
+   "suspicious": []
+  },
+  {
+   "row": 8,
+   "risk": 75.0,
+   "is_anomaly": true,
+   "s_value": 0.4167,
+   "suspicious": [
+    [
+     "git_pull",
+     "build"
+    ],
+    [
+     "build",
+     "test"
+    ],
+    [
+     "test",
+     "logout"
+    ]
+   ]
+  },
+  {
+   "row": 12,
+   "risk": 75.0,
+   "is_anomaly": true,
+   "s_value": 0.4008,
+   "suspicious": [
+    [
+     "login",
+     "code_editor"
+    ],
+    [
+     "code_editor",
+     "git_push"
+    ],
+    [
+     "git_push",
+     "logout"
+    ]
+   ]
+  },
+  {
+   "row": 16,
+   "risk": 25.0,
+   "is_anomaly": false,
+   "s_value": 0.4012,
+   "suspicious": [
+    [
+     "code_editor",
+     "logout"
+    ]
+   ]
+  },
+  {
+   "row": 20,
+   "risk": 75.0,
+   "is_anomaly": true,
+   "s_value": 0.3905,
+   "suspicious": [
+    [
+     "login",
+     "code_editor"
+    ],
+    [
+     "build",
+     "test"
+    ],
+    [
+     "test",
+     "logout"
+    ]
+   ]
+  }
+ ]
+}
