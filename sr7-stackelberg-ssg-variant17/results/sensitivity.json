@@ -1,0 +1,194 @@
+[
+ {
+  "UA_c": 0.0,
+  "cost": [
+   80.0,
+   80.0
+  ],
+  "coverage": [
+   0.6418,
+   0.0082
+  ],
+  "attacked_asset": 1,
+  "defender_utility": -31.7388,
+  "attacker_utility": 25.7878,
+  "budget_spent": 52.0,
+  "switch_budget": 51.11
+ },
+ {
+  "UA_c": 0.0,
+  "cost": [
+   100.0,
+   100.0
+  ],
+  "coverage": [
+   0.52,
+   0.0
+  ],
+  "attacked_asset": 0,
+  "defender_utility": -44.16,
+  "attacker_utility": 34.56,
+  "budget_spent": 52.0,
+  "switch_budget": 63.89
+ },
+ {
+  "UA_c": 0.0,
+  "cost": [
+   120.0,
+   120.0
+  ],
+  "coverage": [
+   0.4333,
+   0.0
+  ],
+  "attacked_asset": 0,
+  "defender_utility": -52.1333,
+  "attacker_utility": 40.8,
+  "budget_spent": 52.0,
+  "switch_budget": 76.67
+ },
+ {
+  "UA_c": 0.0,
+  "cost": [
+   92.0,
+   32.0
+  ],
+  "coverage": [
+   0.5652,
+   0.0
+  ],
+  "attacked_asset": 0,
+  "defender_utility": -40.0,
+  "attacker_utility": 31.3043,
+  "budget_spent": 52.0,
+  "switch_budget": 58.78
+ },
+ {
+  "UA_c": -10.0,
+  "cost": [
+   80.0,
+   80.0
+  ],
+  "coverage": [
+   0.5881,
+   0.0619
+  ],
+  "attacked_asset": 1,
+  "defender_utility": -30.0203,
+  "attacker_utility": 23.7729,
+  "budget_spent": 52.0,
+  "switch_budget": 44.88
+ },
+ {
+  "UA_c": -10.0,
+  "cost": [
+   100.0,
+   100.0
+  ],
+  "coverage": [
+   0.52,
+   0.0
+  ],
+  "attacked_asset": 0,
+  "defender_utility": -44.16,
+  "attacker_utility": 29.36,
+  "budget_spent": 52.0,
+  "switch_budget": 56.1
+ },
+ {
+  "UA_c": -10.0,
+  "cost": [
+   120.0,
+   120.0
+  ],
+  "coverage": [
+   0.4333,
+   0.0
+  ],
+  "attacked_asset": 0,
+  "defender_utility": -52.1333,
+  "attacker_utility": 36.4667,
+  "budget_spent": 52.0,
+  "switch_budget": 67.32
+ },
+ {
+  "UA_c": -10.0,
+  "cost": [
+   92.0,
+   32.0
+  ],
+  "coverage": [
+   0.5633,
+   0.0054
+  ],
+  "attacked_asset": 1,
+  "defender_utility": -31.8275,
+  "attacker_utility": 25.8059,
+  "budget_spent": 52.0,
+  "switch_budget": 51.61
+ },
+ {
+  "UA_c": -30.0,
+  "cost": [
+   80.0,
+   80.0
+  ],
+  "coverage": [
+   0.5215,
+   0.1285
+  ],
+  "attacked_asset": 1,
+  "defender_utility": -27.8886,
+  "attacker_utility": 18.8051,
+  "budget_spent": 52.0,
+  "switch_budget": 36.08
+ },
+ {
+  "UA_c": -30.0,
+  "cost": [
+   100.0,
+   100.0
+  ],
+  "coverage": [
+   0.4754,
+   0.0446
+  ],
+  "attacked_asset": 1,
+  "defender_utility": -30.5742,
+  "attacker_utility": 23.5048,
+  "budget_spent": 52.0,
+  "switch_budget": 45.1
+ },
+ {
+  "UA_c": -30.0,
+  "cost": [
+   120.0,
+   120.0
+  ],
+  "coverage": [
+   0.4333,
+   0.0
+  ],
+  "attacked_asset": 0,
+  "defender_utility": -52.1333,
+  "attacker_utility": 27.8,
+  "budget_spent": 52.0,
+  "switch_budget": 54.12
+ },
+ {
+  "UA_c": -30.0,
+  "cost": [
+   92.0,
+   32.0
+  ],
+  "coverage": [
+   0.5209,
+   0.1274
+  ],
+  "attacked_asset": 1,
+  "defender_utility": -27.924,
+  "attacker_utility": 18.8669,
+  "budget_spent": 52.0,
+  "switch_budget": 41.49
+ }
+]

@@ -1,0 +1,76 @@
+{
+  "variant": 17,
+  "assets": [
+    "A1: База даних / Сервер",
+    "A2: АРМ / Веб-вузол"
+  ],
+  "UD_u": [
+    -92.0,
+    -32.0
+  ],
+  "UA_u": [
+    72.0,
+    26.0
+  ],
+  "budget": 52.0,
+  "assumptions": {
+    "UD_c": [
+      0.0,
+      0.0
+    ],
+    "UA_c": [
+      -10.0,
+      -10.0
+    ],
+    "cost": [
+      100.0,
+      100.0
+    ]
+  },
+  "result": {
+    "coverage": [
+      0.52,
+      0.0
+    ],
+    "attacked_asset": 0,
+    "defender_utility": -44.16,
+    "attacker_utility": 29.36,
+    "budget_spent": 52.0
+  },
+  "per_target": [
+    {
+      "target": 0,
+      "v_d": -44.16,
+      "coverage": [
+        0.52,
+        0.0
+      ]
+    },
+    {
+      "target": 1,
+      "v_d": null,
+      "coverage": null
+    }
+  ],
+  "unprotected_v_d": -92.0,
+  "prototype_one_resource": {
+    "optimal_utility_leader": -22.2373,
+    "optimal_mixed_strategy_leader": [
+      0.6949,
+      0.3051
+    ],
+    "follower_best_response": 1
+  },
+  "ssg_with_budget_equal_cost": {
+    "coverage": [
+      0.6949,
+      0.3051
+    ],
+    "attacked_asset": 1,
+    "defender_utility": -22.2373,
+    "attacker_utility": 15.0169,
+    "budget_spent": 100.0
+  },
+  "switch_budget": 56.098,
+  "v_d_just_above_switch": -32.0
+}
